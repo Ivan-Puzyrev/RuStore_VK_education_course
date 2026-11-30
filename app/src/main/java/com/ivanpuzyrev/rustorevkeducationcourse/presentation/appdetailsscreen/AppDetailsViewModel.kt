@@ -13,6 +13,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -42,15 +43,15 @@ class AppDetailsViewModel @AssistedInject constructor(
     }
 
     fun onInstallClick() {
-        val currentState = _state.value
-        if (currentState !is AppDetailsState.Content) return
+//        val currentState = _state.value
+        if (_state.value !is AppDetailsState.Content) return
 
-        when (currentState.installState) {
-            InstallState.Installed -> _state.update { currentState.copy(installState = InstallState.NotInstalled) }
+        when ((_state.value as AppDetailsState.Content).installState) {
+            InstallState.Installed -> _state.update { (_state.value as AppDetailsState.Content).copy(installState = InstallState.NotInstalled) }
 
             is InstallState.Installing -> {
                 installJob?.cancel()
-                _state.update { currentState.copy(installState = InstallState.NotInstalled) }
+                _state.update { (_state.value as AppDetailsState.Content).copy(installState = InstallState.NotInstalled) }
             }
 
             InstallState.NotInstalled -> {
@@ -58,14 +59,14 @@ class AppDetailsViewModel @AssistedInject constructor(
                     appRepository.installApp().collect { progress ->
                         if (progress != 100) {
                             _state.update {
-                                currentState.copy(
+                                (_state.value as AppDetailsState.Content).copy(
                                     installState = InstallState.Installing(
                                         progress
                                     )
                                 )
                             }
                         } else {
-                            _state.update { currentState.copy(installState = InstallState.Installed) }
+                            _state.update { (_state.value as AppDetailsState.Content).copy(installState = InstallState.Installed) }
                         }
                     }
                 }
@@ -86,10 +87,15 @@ class AppDetailsViewModel @AssistedInject constructor(
                 appResult is Result.Success && showCaseAppsResult is Result.Success ->
                     appResult.data.collect { appDetails ->
                         _state.update {
-                            AppDetailsState.Content(
-                                appDetails,
-                                showCaseAppsResult.data
-                            )
+                            if (state.value is AppDetailsState.Content) {
+                                (state.value as AppDetailsState.Content).copy(appDetails = appDetails, showCaseAppDetails = showCaseAppsResult.data)
+                            } else {
+                                AppDetailsState.Content(
+                                    appDetails,
+                                    showCaseAppsResult.data
+                                )
+                            }
+
                         }
                     }
 
