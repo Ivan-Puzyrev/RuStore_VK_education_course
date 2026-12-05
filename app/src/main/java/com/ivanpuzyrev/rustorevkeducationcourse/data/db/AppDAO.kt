@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -15,12 +16,13 @@ interface AppDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAppDetails(appDetailsEntity: AppDetailsEntity)
 
+    @Transaction
     @Query("SELECT * FROM app_info_entities")
-    fun getAppInfo(): Flow<List<AppInfoEntity>>
+    fun getApp(): Flow<List<AppEntity>>
 
-    @Query("SELECT * FROM app_details_entities WHERE id = :id")
-    fun getAppDetailsById(id: String): Flow<AppDetailsEntity?>
+    @Query("SELECT * FROM app_details_entities WHERE appDetailsId = :appDetailsId")
+    fun getAppDetailsById(appDetailsId: String): Flow<AppDetailsEntity?>
 
-    @Query("UPDATE app_details_entities SET isInWishlist = NOT isInWishlist WHERE id = :id")
-    suspend fun toggleWishlistStatus(id: String)
+    @Query("UPDATE app_details_entities SET isInWishlist = NOT isInWishlist WHERE appDetailsId = :appDetailsId")
+    suspend fun toggleWishlistStatus(appDetailsId: String)
 }

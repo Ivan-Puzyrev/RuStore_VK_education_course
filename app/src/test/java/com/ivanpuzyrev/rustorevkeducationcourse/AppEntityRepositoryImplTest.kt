@@ -5,7 +5,7 @@ import com.ivanpuzyrev.rustorevkeducationcourse.data.api.AppInfoDTO
 import com.ivanpuzyrev.rustorevkeducationcourse.data.api.AppListApi
 import com.ivanpuzyrev.rustorevkeducationcourse.data.AppRepositoryImpl
 import com.ivanpuzyrev.rustorevkeducationcourse.data.Mapper
-import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppInfo
+import com.ivanpuzyrev.rustorevkeducationcourse.domain.App
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.Result
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.flow.toList
@@ -18,7 +18,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 @RunWith(MockitoJUnitRunner::class)
-class AppRepositoryImplTest {
+class AppEntityRepositoryImplTest {
 
     private val appListApi: AppListApi = mock()
     private val mapper = Mapper()
@@ -37,7 +37,7 @@ class AppRepositoryImplTest {
         val mockedAppDTOList = createAppListDTO()
         whenever(appListApi.loadAppList()).thenReturn(mockedAppDTOList)
         val appList =
-            repository.downloadAppList() as? Result.Success<List<AppInfo>> ?: Result.Success(emptyList())
+            repository.downloadAppList() as? Result.Success<List<App>> ?: Result.Success(emptyList())
         assertEquals(3, appList.data.size)
     }
 

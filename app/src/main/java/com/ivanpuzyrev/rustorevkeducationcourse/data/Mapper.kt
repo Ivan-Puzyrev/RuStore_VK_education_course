@@ -3,9 +3,10 @@ package com.ivanpuzyrev.rustorevkeducationcourse.data
 import com.ivanpuzyrev.rustorevkeducationcourse.data.api.AppDetailsDTO
 import com.ivanpuzyrev.rustorevkeducationcourse.data.api.AppInfoDTO
 import com.ivanpuzyrev.rustorevkeducationcourse.data.db.AppDetailsEntity
+import com.ivanpuzyrev.rustorevkeducationcourse.data.db.AppEntity
 import com.ivanpuzyrev.rustorevkeducationcourse.data.db.AppInfoEntity
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppDetails
-import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppInfo
+import com.ivanpuzyrev.rustorevkeducationcourse.domain.App
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -15,15 +16,15 @@ class Mapper @Inject constructor() {
 
     fun appDetailsDTOtoAppDetailsEntity(appDetailsDTO: AppDetailsDTO): AppDetailsEntity =
         AppDetailsEntity(
-            id = appDetailsDTO.id,
-            title = appDetailsDTO.name,
-            iconUrl = appDetailsDTO.iconUrl,
-            category = appDetailsDTO.category,
+            appDetailsId = appDetailsDTO.id,
+            appDetailsTitle = appDetailsDTO.name,
+            appDetailsIconUrl = appDetailsDTO.iconUrl,
+            appDetailsCategory = appDetailsDTO.category,
             developer = appDetailsDTO.developer,
             ageRating = appDetailsDTO.ageRating,
             size = appDetailsDTO.size,
             screenshotsUrls = appDetailsDTO.screenshotUrlList,
-            description = appDetailsDTO.description
+            appDetailsDescription = appDetailsDTO.description
         )
 
     fun appDetailsDTOtoAppDetails(appDetailsDTO: AppDetailsDTO): AppDetails =
@@ -40,14 +41,14 @@ class Mapper @Inject constructor() {
         )
 
     fun appInfoDTOtoAppInfoEntity(appInfoDTO: AppInfoDTO): AppInfoEntity = AppInfoEntity(
-        id = appInfoDTO.id,
+        appInfoId = appInfoDTO.id,
         title = appInfoDTO.name,
         iconUrl = appInfoDTO.iconUrl,
         category = appInfoDTO.category,
         description = appInfoDTO.description
     )
 
-    fun appInfoDTOtoAppInfo(appInfoDTO: AppInfoDTO): AppInfo = AppInfo(
+    fun appInfoDTOtoAppInfo(appInfoDTO: AppInfoDTO): App = App(
         id = appInfoDTO.id,
         title = appInfoDTO.name,
         iconUrl = appInfoDTO.iconUrl,
@@ -57,23 +58,24 @@ class Mapper @Inject constructor() {
 
     fun appDetailsEntityToAppDetails(appDetailsEntity: AppDetailsEntity): AppDetails =
         AppDetails(
-            id = appDetailsEntity.id,
-            title = appDetailsEntity.title,
-            iconUrl = appDetailsEntity.iconUrl,
-            category = appDetailsEntity.category,
+            id = appDetailsEntity.appDetailsId,
+            title = appDetailsEntity.appDetailsTitle,
+            iconUrl = appDetailsEntity.appDetailsIconUrl,
+            category = appDetailsEntity.appDetailsCategory,
             developer = appDetailsEntity.developer,
             ageRating = appDetailsEntity.ageRating,
             size = appDetailsEntity.size,
             screenshotsUrls = appDetailsEntity.screenshotsUrls,
-            description = appDetailsEntity.description,
+            description = appDetailsEntity.appDetailsDescription,
             isInWishlist = appDetailsEntity.isInWishlist
         )
 
-    fun appInfoEntityToAppInfo(appInfoEntity: AppInfoEntity): AppInfo = AppInfo(
-        id = appInfoEntity.id,
-        title = appInfoEntity.title,
-        iconUrl = appInfoEntity.iconUrl,
-        category = appInfoEntity.category,
-        description = appInfoEntity.description
+    fun appEntityToApp(appEntity: AppEntity): App = App(
+        id = appEntity.appInfoEntity.appInfoId,
+        title = appEntity.appInfoEntity.title,
+        iconUrl = appEntity.appInfoEntity.iconUrl,
+        category = appEntity.appInfoEntity.category,
+        description = appEntity.appInfoEntity.description,
+        appDetails = if (appEntity.appDetailsEntity != null) appDetailsEntityToAppDetails(appEntity.appDetailsEntity) else null
     )
 }

@@ -4,18 +4,16 @@ import com.ivanpuzyrev.rustorevkeducationcourse.data.api.AppListApi
 import com.ivanpuzyrev.rustorevkeducationcourse.data.db.AppDAO
 import com.ivanpuzyrev.rustorevkeducationcourse.data.utils.safeCall
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppDetails
-import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppInfo
+import com.ivanpuzyrev.rustorevkeducationcourse.domain.App
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppRepository
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.DataError
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.Result
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.milliseconds
@@ -32,13 +30,13 @@ class AppRepositoryImpl @Inject constructor(
         appDAO.toggleWishlistStatus(id)
     }
 
-    override fun getApps(): Flow<Result<List<AppInfo>, DataError>> {
-        return appDAO.getAppInfo()
+    override fun getApps(): Flow<Result<List<App>, DataError>> {
+        return appDAO.getApp()
             .map { appInfoEntities ->
                 if (appInfoEntities.isEmpty()) {
                     val appInfoDTOsResult = safeCall { appListApi.loadAppList() }
                     when (appInfoDTOsResult) {
-                        is Result.Failure -> Result.Failure(appInfoDTOsResult.error)
+                        is Result.Failure -> Result.Failure(appInfoDTOsResult.error as DataError)
                         is Result.Success -> {
                             appInfoDTOsResult.data.forEach {
                                 appDAO.insertAppInfo(mapper.appInfoDTOtoAppInfoEntity(it))
@@ -46,21 +44,21 @@ class AppRepositoryImpl @Inject constructor(
                             Result.Success(appInfoDTOsResult.data.map { mapper.appInfoDTOtoAppInfo(it) })
                         }
                     }
-                } else Result.Success(appInfoEntities.map { mapper.appInfoEntityToAppInfo(it) })
+                } else Result.Success(appInfoEntities.map { mapper.appEntityToApp(it) })
             }.catch {
-                Result.Failure(DataError.DataBase)
+                emit(Result.Failure(DataError.DataBase))
             }
     }
 
-    override suspend fun getShowcaseApps(appId: String): Result<List<AppInfo>, DataError> {
+    override suspend fun getShowcaseApps(appId: String): Result<List<App>, DataError> {
         val appInfosFromDb = try {
-            appDAO.getAppInfo()
+            appDAO.getApp()
         } catch (_: Exception) {
             return Result.Failure(DataError.DataBase)
         }
         return Result.Success(
-            appInfosFromDb.first().shuffled().filter { it.id != appId }.take(12)
-                .map { mapper.appInfoEntityToAppInfo(it) })
+            appInfosFromDb.first().shuffled().filter { it.appInfoEntity.appInfoId != appId }.take(12)
+                .map { mapper.appEntityToApp(it) })
     }
 
     override fun getAppDetailsById(appId: String): Flow<Result<AppDetails, DataError>> {
@@ -69,13 +67,15 @@ class AppRepositoryImpl @Inject constructor(
                 if (appDetailsEntity == null) {
                     val appDetailsDTOsResult = safeCall { appListApi.loadAppDetailsById(appId) }
                     when (appDetailsDTOsResult) {
-                        is Result.Failure -> Result.Failure(appDetailsDTOsResult.error)
+                        is Result.Failure -> Result.Failure(appDetailsDTOsResult.error as DataError)
                         is Result.Success -> {
                             appDAO.insertAppDetails(mapper.appDetailsDTOtoAppDetailsEntity(appDetailsDTOsResult.data))
                             Result.Success(mapper.appDetailsDTOtoAppDetails(appDetailsDTOsResult.data))
                         }
                     }
                 } else Result.Success(mapper.appDetailsEntityToAppDetails(appDetailsEntity))
+            }.catch {
+                emit(Result.Failure(DataError.DataBase))
             }
     }
 

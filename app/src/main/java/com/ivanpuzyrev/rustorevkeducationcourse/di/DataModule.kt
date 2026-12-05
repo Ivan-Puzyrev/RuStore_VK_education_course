@@ -51,8 +51,7 @@ interface DataModule {
         @Provides
         @Singleton
         fun provideAppDAO(@ApplicationContext context: Context): AppDAO {
-            val db = Room.databaseBuilder(context, AppDatabase::class.java, "app.db")
-                .fallbackToDestructiveMigration(false).build()
+            val db = Room.databaseBuilder(context, AppDatabase::class.java, "app.db").build()
             return db.getAppDAO()
         }
     }

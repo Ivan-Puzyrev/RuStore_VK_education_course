@@ -216,7 +216,7 @@ fun AppDetailsScreen(
                     HorizontalDivider(modifier = Modifier.fillMaxWidth())
 
                     Showcase(
-                        appInfoList = state.showCaseAppDetails,
+                        appList = state.showCaseAppDetails,
                         onAppTap = onAppTap,
                         onLogoTap = {
                             viewModel.clickLogo()

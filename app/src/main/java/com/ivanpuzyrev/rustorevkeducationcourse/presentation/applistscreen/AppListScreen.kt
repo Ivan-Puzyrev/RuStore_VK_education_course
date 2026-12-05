@@ -3,12 +3,20 @@ package com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -43,7 +51,7 @@ fun AppListScreen(
     val viewModel = hiltViewModel<AppListViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     ObserveEvents(viewModel.events, snackbarHostState)
 
@@ -51,6 +59,31 @@ fun AppListScreen(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             AppListToolBar(
+                actions = {
+                    val state = state
+                    if (state is AppListState.Content) {
+                        Row {
+                            IconButton(
+                                onClick = { viewModel.toggleWishListMode() }
+                            ) {
+                                Icon(
+                                    imageVector = if (state.isWishlistMode) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    contentDescription = stringResource(R.string.share_button),
+                                    tint = MaterialTheme.colorScheme.onPrimary
+                                )
+                            }
+                            IconButton(
+                                onClick = { }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = stringResource(R.string.share_button),
+                                    tint = MaterialTheme.colorScheme.onPrimary
+                                )
+                            }
+                        }
+                    }
+                },
                 onBackTap = onBackTap,
                 scrollBehavior = scrollBehavior
             )
@@ -67,9 +100,10 @@ fun AppListScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     contentPadding = PaddingValues(16.dp)
                 ) {
-                    items(items = state.appDetails, key = { it.iconUrl }) {
+                    items(items = state.apps, key = { it.iconUrl }) {
                         AppCard(
-                            appInfo = it,
+                            modifier = Modifier.animateItem(),
+                            app = it,
                             onCardTap = onCardTap,
                             onLogoTap = {
                                 viewModel.clickLogo()

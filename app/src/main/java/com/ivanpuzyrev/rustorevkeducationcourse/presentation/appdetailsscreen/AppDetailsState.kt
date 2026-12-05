@@ -1,7 +1,7 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen
 
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppDetails
-import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppInfo
+import com.ivanpuzyrev.rustorevkeducationcourse.domain.App
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.DataError
 
 sealed interface AppDetailsState {
@@ -10,7 +10,7 @@ sealed interface AppDetailsState {
     data class NetworkError(val error: DataError) : AppDetailsState
     data class Content(
         val appDetails: AppDetails,
-        val showCaseAppDetails: List<AppInfo>,
+        val showCaseAppDetails: List<App>,
         val installState: InstallState = InstallState.NotInstalled
     ) : AppDetailsState
 }
