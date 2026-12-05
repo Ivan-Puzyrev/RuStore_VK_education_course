@@ -77,40 +77,39 @@ class AppDetailsViewModel @AssistedInject constructor(
     fun loadApp(appId: String) {
         viewModelScope.launch {
             _state.update { AppDetailsState.Loading }
-            val appResultDef = async { appRepository.getAppDetailsById(appId) }
             val showCaseAppsResultDef = async { appRepository.getShowcaseApps(appId) }
-
-            val appResult = appResultDef.await()
             val showCaseAppsResult = showCaseAppsResultDef.await()
 
-            when {
-                appResult is Result.Success && showCaseAppsResult is Result.Success ->
-                    appResult.data.collect { appDetails ->
-                        _state.update {
-                            if (state.value is AppDetailsState.Content) {
-                                (state.value as AppDetailsState.Content).copy(appDetails = appDetails, showCaseAppDetails = showCaseAppsResult.data)
-                            } else {
-                                AppDetailsState.Content(
-                                    appDetails,
-                                    showCaseAppsResult.data
-                                )
+            appRepository.getAppDetailsById(appId).collect { appResult ->
+                when {
+                    appResult is Result.Success && showCaseAppsResult is Result.Success ->
+                            _state.update {
+                                if (state.value is AppDetailsState.Content) {
+                                    (state.value as AppDetailsState.Content).copy(appDetails = appResult.data, showCaseAppDetails = showCaseAppsResult.data)
+                                } else {
+                                    AppDetailsState.Content(
+                                        appResult.data,
+                                        showCaseAppsResult.data
+                                    )
+                                }
+
                             }
 
-                        }
+                    appResult is Result.Failure -> _state.update {
+                        AppDetailsState.NetworkError(
+                            appResult.error
+                        )
                     }
 
-                appResult is Result.Failure -> _state.update {
-                    AppDetailsState.NetworkError(
-                        appResult.error
-                    )
-                }
-
-                showCaseAppsResult is Result.Failure -> _state.update {
-                    AppDetailsState.NetworkError(
-                        (showCaseAppsResult.error)
-                    )
+                    showCaseAppsResult is Result.Failure -> _state.update {
+                        AppDetailsState.NetworkError(
+                            (showCaseAppsResult.error)
+                        )
+                    }
                 }
             }
+
+
         }
     }
 

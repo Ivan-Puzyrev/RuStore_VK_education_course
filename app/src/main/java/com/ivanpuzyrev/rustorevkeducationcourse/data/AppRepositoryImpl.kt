@@ -10,10 +10,12 @@ import com.ivanpuzyrev.rustorevkeducationcourse.domain.DataError
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.Result
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.milliseconds
@@ -30,30 +32,24 @@ class AppRepositoryImpl @Inject constructor(
         appDAO.toggleWishlistStatus(id)
     }
 
-    override suspend fun getApps(): Result<List<AppInfo>, DataError> {
-        val appInfosFromDb = try {
-            appDAO.getAppInfo()
-        } catch (_: Exception) {
-            return Result.Failure(DataError.DataBase)
-        }
-        return if (appInfosFromDb.isNotEmpty()) {
-            Result.Success(appInfosFromDb.map { mapper.appInfoEntityToAppInfo(it) })
-        } else {
-            val appInfosDownloadResult = safeCall { appListApi.loadAppList() }
-            when (appInfosDownloadResult) {
-                is Result.Failure -> Result.Failure(appInfosDownloadResult.error)
-                is Result.Success -> {
-                    try {
-                        appInfosDownloadResult.data.forEach {
-                            appDAO.insertAppInfo(mapper.appInfoDTOtoAppInfoEntity(it))
+    override fun getApps(): Flow<Result<List<AppInfo>, DataError>> {
+        return appDAO.getAppInfo()
+            .map { appInfoEntities ->
+                if (appInfoEntities.isEmpty()) {
+                    val appInfoDTOsResult = safeCall { appListApi.loadAppList() }
+                    when (appInfoDTOsResult) {
+                        is Result.Failure -> Result.Failure(appInfoDTOsResult.error)
+                        is Result.Success -> {
+                            appInfoDTOsResult.data.forEach {
+                                appDAO.insertAppInfo(mapper.appInfoDTOtoAppInfoEntity(it))
+                            }
+                            Result.Success(appInfoDTOsResult.data.map { mapper.appInfoDTOtoAppInfo(it) })
                         }
-                    } catch (_: Exception) {
-                        return Result.Failure(DataError.DataBase)
                     }
-                    Result.Success(appInfosDownloadResult.data.map { mapper.appInfoDTOtoAppInfo(it) })
-                }
+                } else Result.Success(appInfoEntities.map { mapper.appInfoEntityToAppInfo(it) })
+            }.catch {
+                Result.Failure(DataError.DataBase)
             }
-        }
     }
 
     override suspend fun getShowcaseApps(appId: String): Result<List<AppInfo>, DataError> {
@@ -63,34 +59,27 @@ class AppRepositoryImpl @Inject constructor(
             return Result.Failure(DataError.DataBase)
         }
         return Result.Success(
-            appInfosFromDb.shuffled().filter { it.id != appId }.take(12)
+            appInfosFromDb.first().shuffled().filter { it.id != appId }.take(12)
                 .map { mapper.appInfoEntityToAppInfo(it) })
     }
 
-    override suspend fun getAppDetailsById(appId: String): Result<Flow<AppDetails>, DataError> {
-        val appDetailsFlow = try {
-            appDAO.getAppDetailsById(appId)
-        } catch (_: Exception) {
-            return Result.Failure(DataError.DataBase)
-        }
-        if (appDetailsFlow.first() == null) {
-            val appDetailsDownloadResult = safeCall { appListApi.loadAppDetailsById(appId) }
-            when (appDetailsDownloadResult) {
-                is Result.Failure -> return Result.Failure(appDetailsDownloadResult.error)
-                is Result.Success -> {
-                    appDAO.insertAppDetails(
-                        mapper.appDetailsDTOtoAppDetailsEntity(
-                            appDetailsDownloadResult.data
-                        )
-                    )
-                }
+    override fun getAppDetailsById(appId: String): Flow<Result<AppDetails, DataError>> {
+        return appDAO.getAppDetailsById(appId)
+            .map { appDetailsEntity ->
+                if (appDetailsEntity == null) {
+                    val appDetailsDTOsResult = safeCall { appListApi.loadAppDetailsById(appId) }
+                    when (appDetailsDTOsResult) {
+                        is Result.Failure -> Result.Failure(appDetailsDTOsResult.error)
+                        is Result.Success -> {
+                            appDAO.insertAppDetails(mapper.appDetailsDTOtoAppDetailsEntity(appDetailsDTOsResult.data))
+                            Result.Success(mapper.appDetailsDTOtoAppDetails(appDetailsDTOsResult.data))
+                        }
+                    }
+                } else Result.Success(mapper.appDetailsEntityToAppDetails(appDetailsEntity))
             }
-        }
-        return Result.Success(
-            appDetailsFlow.filterNotNull().map { mapper.appDetailsEntityToAppDetails(it) })
     }
 
-    override suspend fun installApp(): Flow<Int> = flow {
+    override fun installApp(): Flow<Int> = flow {
         emit(0)
         delay(200.milliseconds)
         emit((30..60).random())

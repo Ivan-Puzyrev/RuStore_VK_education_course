@@ -26,6 +26,19 @@ class Mapper @Inject constructor() {
             description = appDetailsDTO.description
         )
 
+    fun appDetailsDTOtoAppDetails(appDetailsDTO: AppDetailsDTO): AppDetails =
+        AppDetails(
+            id = appDetailsDTO.id,
+            title = appDetailsDTO.name,
+            iconUrl = appDetailsDTO.iconUrl,
+            category = appDetailsDTO.category,
+            developer = appDetailsDTO.developer,
+            ageRating = appDetailsDTO.ageRating,
+            size = appDetailsDTO.size,
+            screenshotsUrls = appDetailsDTO.screenshotUrlList,
+            description = appDetailsDTO.description
+        )
+
     fun appInfoDTOtoAppInfoEntity(appInfoDTO: AppInfoDTO): AppInfoEntity = AppInfoEntity(
         id = appInfoDTO.id,
         title = appInfoDTO.name,

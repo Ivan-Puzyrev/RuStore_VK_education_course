@@ -29,13 +29,13 @@ class AppListViewModel @Inject constructor(val appRepository: AppRepository) : V
     fun loadApps() {
         viewModelScope.launch {
             _state.update { AppListState.Loading }
-            val appsResult = appRepository.getApps()
-            _state.update {
-                when (appsResult) {
-                    is Result.Failure -> AppListState.Error((appsResult.error))
-                    is Result.Success -> AppListState.Content(appsResult.data)
+            appRepository.getApps().collect { appsResult ->
+                _state.update {
+                    when (appsResult) {
+                        is Result.Failure -> AppListState.Error((appsResult.error))
+                        is Result.Success -> AppListState.Content(appsResult.data)
+                    }
                 }
-
             }
         }
     }
