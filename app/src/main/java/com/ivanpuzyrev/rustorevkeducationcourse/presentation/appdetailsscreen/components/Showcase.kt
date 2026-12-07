@@ -27,8 +27,7 @@ import com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen.AppCa
 fun Showcase(
     modifier: Modifier = Modifier,
     appList: List<App>,
-    onAppTap: (String) -> Unit,
-    onLogoTap: () -> Unit
+    onAppTap: (String) -> Unit
 ) {
 
     val numberOfAppsOnPage = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 6 else 3
@@ -53,10 +52,9 @@ fun Showcase(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         column.forEach { app ->
-                            AppCard(
+                            AppCard (
                                 app = app,
                                 onCardTap = { onAppTap(app.id) },
-                                onLogoTap = onLogoTap
                             )
                         }
                     }
@@ -83,7 +81,6 @@ private fun ShowcasePreview() {
         appList = buildList {
             repeat(9) { add(appDetails) }
         },
-        onAppTap = {},
-        onLogoTap = {}
+        onAppTap = {}
     )
 }

@@ -26,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -38,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -111,7 +113,7 @@ fun AppDetailsScreen(
                 onBackTap = onBackTap
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) { Snackbar(snackbarData = it, containerColor = MaterialTheme.colorScheme.secondary) } }
     ) { innerPadding ->
 
         when (val state = state) {
@@ -217,21 +219,12 @@ fun AppDetailsScreen(
 
                     Showcase(
                         appList = state.showCaseAppDetails,
-                        onAppTap = onAppTap,
-                        onLogoTap = {
-                            viewModel.clickLogo()
-                        }
+                        onAppTap = onAppTap
                     )
                 }
             }
 
-            AppDetailsState.Loading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularWavyProgressIndicator()
-                }
-            }
-
-            is AppDetailsState.NetworkError -> {
+            is AppDetailsState.Error -> {
                 ErrorMessage(message = state.error.toUIText()) {
                     viewModel.loadApp(appId)
                 }
@@ -248,14 +241,14 @@ private fun ObserveEvents(
     events: Flow<AppDetailsEvents>,
     snackbarHostState: SnackbarHostState,
 ) {
-    val error = stringResource(R.string.error)
+    val installedMessage = stringResource(R.string.installed)
     val logoClicked = stringResource(R.string.logo_clicked)
 
     LaunchedEffect(Unit) {
         events.collectLatest { event ->
             when (event) {
-                AppDetailsEvents.Error -> {
-                    snackbarHostState.showSnackbar(error)
+                is AppDetailsEvents.Installed -> {
+                    snackbarHostState.showSnackbar("${event.appName} $installedMessage")
                 }
 
                 AppDetailsEvents.LogoClicked -> {

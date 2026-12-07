@@ -33,4 +33,5 @@
     <string name="cancel_installation">Отменить установку</string>
     <string name="delete">Удалить</string>
     <string name="database_error">Ошибка базы данных</string>
+    <string name="installed">установлено</string>
 </resources>

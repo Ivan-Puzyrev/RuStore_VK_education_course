@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
@@ -88,7 +89,7 @@ fun AppListScreen(
                 scrollBehavior = scrollBehavior
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) { Snackbar(snackbarData = it, containerColor = MaterialTheme.colorScheme.secondary) } }
     ) { innerPadding ->
 
         when (val state = state) {
@@ -104,10 +105,7 @@ fun AppListScreen(
                         AppCard(
                             modifier = Modifier.animateItem(),
                             app = it,
-                            onCardTap = onCardTap,
-                            onLogoTap = {
-                                viewModel.clickLogo()
-                            })
+                            onCardTap = onCardTap)
                     }
                 }
             }
@@ -147,6 +145,10 @@ private fun ObserveEvents(
 
                 AppListEvent.LogoClicked -> {
                     snackbarHostState.showSnackbar(logoClicked)
+                }
+
+                is AppListEvent.Message -> {
+                    snackbarHostState.showSnackbar(event.message)
                 }
             }
         }

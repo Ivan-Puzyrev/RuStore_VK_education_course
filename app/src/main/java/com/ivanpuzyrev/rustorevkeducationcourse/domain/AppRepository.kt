@@ -3,9 +3,10 @@ package com.ivanpuzyrev.rustorevkeducationcourse.domain
 import kotlinx.coroutines.flow.Flow
 
 interface AppRepository {
-    fun getApps(): Flow<Result<List<App>, DataError>>
-    suspend fun getShowcaseApps(appId: String): Result<List<App>, DataError>
-    fun getAppDetailsById(appId: String):  Flow<Result<AppDetails, DataError>>
+    suspend fun downloadApps(): Result<Unit, DataError>
+    fun getApps(): Flow<List<App>>
+    suspend fun getShowcaseApps(appId: String): List<App>
+    fun getAppDetailsById(appId: String):  Flow<AppDetails>
     fun installApp(): Flow<Int>
     suspend fun toggleWishlistStatus(id: String)
 }

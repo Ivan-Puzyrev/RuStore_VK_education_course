@@ -23,26 +23,25 @@ import com.ivanpuzyrev.rustorevkeducationcourse.domain.App
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListImage
 
 @Composable
-fun AppCard(modifier: Modifier = Modifier, app: App, onCardTap: (String) -> Unit, onLogoTap: () -> Unit) {
+fun AppCard(modifier: Modifier = Modifier, app: App, onCardTap: (String) -> Unit) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(80.dp),
+            .height(80.dp)
+            .clickable { onCardTap(app.id) },
         verticalAlignment = Alignment.CenterVertically
     ) {
         AppListImage(
             modifier = Modifier
                 .size(80.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .clickable { onLogoTap() },
+                .clip(RoundedCornerShape(16.dp)),
             model = app.iconUrl,
             contentDescription = app.title
         )
         Spacer(Modifier.width(16.dp))
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onCardTap(app.id) },
+                .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
@@ -76,5 +75,5 @@ private fun AppCardPreview() {
 
 Откройте интертеймент без границ с VK Видео: онлайн-просмотр ТВ, новинки кино и сериалов, познавательные и развлекательные видео, мультики для детей (без интернета), эксклюзивный контент, спортивные трансляции и смешные клипы ждут тебя. Ты можешь скачать видео для офлайн просмотра в один клик."""
     )
-    AppCard(app = app, onCardTap = {}) {}
+    AppCard(app = app, onCardTap = {})
 }

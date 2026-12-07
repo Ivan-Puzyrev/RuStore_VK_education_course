@@ -12,14 +12,14 @@ import androidx.compose.ui.platform.LocalContext
 private val DarkColorScheme = darkColorScheme(
     primary = Energy,
     onPrimary = White,
-    secondary = PurpleGrey80,
+    secondary = NightEnergy,
     tertiary = Pink80
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = Energy,
     onPrimary = White,
-    secondary = PurpleGrey40,
+    secondary = NightEnergy,
     tertiary = Pink40
 
     /* Other default colors to override

@@ -2,18 +2,18 @@ package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ivanpuzyrev.rustorevkeducationcourse.R
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppRepository
+import com.ivanpuzyrev.rustorevkeducationcourse.domain.DataError
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.Result
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -24,7 +24,7 @@ class AppDetailsViewModel @AssistedInject constructor(
     val appRepository: AppRepository
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow<AppDetailsState>(AppDetailsState.Loading)
+    private val _state = MutableStateFlow<AppDetailsState>(AppDetailsState.Initial)
     val state = _state.asStateFlow()
 
     private val _events = Channel<AppDetailsEvents>()
@@ -42,12 +42,28 @@ class AppDetailsViewModel @AssistedInject constructor(
         }
     }
 
+    fun loadApp(appId: String) {
+        viewModelScope.launch {
+            try {
+                val showCaseApps = appRepository.getShowcaseApps(appId)
+                appRepository.getAppDetailsById(appId).collect { appDetails ->
+                    _state.update { if (it is AppDetailsState.Content) it.copy(appDetails = appDetails) else AppDetailsState.Content(appDetails, showCaseApps) }
+                }
+            } catch (_: Exception) {
+                _state.update { AppDetailsState.Error(DataError.DataBase) }
+            }
+        }
+    }
+
     fun onInstallClick() {
-//        val currentState = _state.value
         if (_state.value !is AppDetailsState.Content) return
 
         when ((_state.value as AppDetailsState.Content).installState) {
-            InstallState.Installed -> _state.update { (_state.value as AppDetailsState.Content).copy(installState = InstallState.NotInstalled) }
+            InstallState.Installed -> _state.update {
+                (_state.value as AppDetailsState.Content).copy(
+                    installState = InstallState.NotInstalled
+                )
+            }
 
             is InstallState.Installing -> {
                 installJob?.cancel()
@@ -66,55 +82,18 @@ class AppDetailsViewModel @AssistedInject constructor(
                                 )
                             }
                         } else {
-                            _state.update { (_state.value as AppDetailsState.Content).copy(installState = InstallState.Installed) }
+                            _state.update {
+                                _events.trySend(AppDetailsEvents.Installed((_state.value as AppDetailsState.Content).appDetails.title))
+                                (_state.value as AppDetailsState.Content).copy(
+                                    installState = InstallState.Installed
+                                )
+
+                            }
                         }
                     }
                 }
             }
         }
-    }
-
-    fun loadApp(appId: String) {
-        viewModelScope.launch {
-            _state.update { AppDetailsState.Loading }
-            val showCaseAppsResultDef = async { appRepository.getShowcaseApps(appId) }
-            val showCaseAppsResult = showCaseAppsResultDef.await()
-
-            appRepository.getAppDetailsById(appId).collect { appResult ->
-                when {
-                    appResult is Result.Success && showCaseAppsResult is Result.Success ->
-                            _state.update {
-                                if (state.value is AppDetailsState.Content) {
-                                    (state.value as AppDetailsState.Content).copy(appDetails = appResult.data, showCaseAppDetails = showCaseAppsResult.data)
-                                } else {
-                                    AppDetailsState.Content(
-                                        appResult.data,
-                                        showCaseAppsResult.data
-                                    )
-                                }
-
-                            }
-
-                    appResult is Result.Failure -> _state.update {
-                        AppDetailsState.NetworkError(
-                            appResult.error
-                        )
-                    }
-
-                    showCaseAppsResult is Result.Failure -> _state.update {
-                        AppDetailsState.NetworkError(
-                            (showCaseAppsResult.error)
-                        )
-                    }
-                }
-            }
-
-
-        }
-    }
-
-    fun clickLogo() {
-        _events.trySend(AppDetailsEvents.LogoClicked)
     }
 
 
