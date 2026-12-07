@@ -67,7 +67,8 @@ class Mapper @Inject constructor() {
             size = appDetailsEntity.size,
             screenshotsUrls = appDetailsEntity.screenshotsUrls,
             description = appDetailsEntity.appDetailsDescription,
-            isInWishlist = appDetailsEntity.isInWishlist
+            isInWishlist = appDetailsEntity.isInWishlist,
+            isInstalled = appDetailsEntity.isInstalled
         )
 
     fun appEntityToApp(appEntity: AppEntity): App = App(

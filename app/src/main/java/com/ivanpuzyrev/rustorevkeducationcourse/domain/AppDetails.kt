@@ -10,5 +10,6 @@ data class AppDetails(
     val size: Double,
     val screenshotsUrls: List<String>,
     val description: String,
-    val isInWishlist: Boolean = false
+    val isInWishlist: Boolean = false,
+    val isInstalled: Boolean = false
 )

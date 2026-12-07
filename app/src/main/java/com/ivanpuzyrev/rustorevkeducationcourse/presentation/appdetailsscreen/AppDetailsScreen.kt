@@ -142,8 +142,8 @@ fun AppDetailsScreen(
                                 model = state.appDetails.iconUrl,
                                 contentDescription = state.appDetails.title
                             )
-                            if (state.installState is InstallState.Installing) {
-                                InstallationProgress(progress = state.installState.progress)
+                            state.installationProgress?.let {
+                                InstallationProgress(progress = it)
                             }
                         }
 
@@ -176,7 +176,7 @@ fun AppDetailsScreen(
                         }
                     }
 
-                    if (state.installState is InstallState.Installing) {
+                    if (state.installationProgress != null) {
                         OutlinedButton(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(8.dp),
@@ -195,10 +195,7 @@ fun AppDetailsScreen(
                         ) {
                             Text(
                                 modifier = Modifier.padding(4.dp),
-                                text = when (state.installState) {
-                                    InstallState.Installed -> stringResource(R.string.delete)
-                                    InstallState.NotInstalled -> stringResource(R.string.install)
-                                }
+                                text = if (state.appDetails.isInstalled) stringResource(R.string.delete) else stringResource(R.string.install)
                             )
                         }
                     }

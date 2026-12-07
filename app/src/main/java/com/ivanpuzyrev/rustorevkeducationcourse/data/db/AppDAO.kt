@@ -25,4 +25,7 @@ interface AppDAO {
 
     @Query("UPDATE app_details_entities SET isInWishlist = NOT isInWishlist WHERE appDetailsId = :appDetailsId")
     suspend fun toggleWishlistStatus(appDetailsId: String)
+
+    @Query("UPDATE app_details_entities SET isInstalled = NOT isInstalled WHERE appDetailsId = :appDetailsId")
+    suspend fun toggleInstalledStatus(appDetailsId: String)
 }

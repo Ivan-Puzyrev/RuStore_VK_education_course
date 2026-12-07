@@ -27,5 +27,6 @@ data class AppDetailsEntity(
     val size: Double,
     val screenshotsUrls: List<String>,
     val appDetailsDescription: String,
-    val isInWishlist: Boolean = false
+    val isInWishlist: Boolean = false,
+    val isInstalled: Boolean = false
 )

@@ -1,5 +1,6 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ivanpuzyrev.rustorevkeducationcourse.R
@@ -10,6 +11,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,58 +49,43 @@ class AppDetailsViewModel @AssistedInject constructor(
             try {
                 val showCaseApps = appRepository.getShowcaseApps(appId)
                 appRepository.getAppDetailsById(appId).collect { appDetails ->
-                    _state.update { if (it is AppDetailsState.Content) it.copy(appDetails = appDetails) else AppDetailsState.Content(appDetails, showCaseApps) }
+                    _state.update {
+                        if (it is AppDetailsState.Content) it.copy(appDetails = appDetails) else AppDetailsState.Content(
+                            appDetails,
+                            showCaseApps
+                        )
+                    }
                 }
-            } catch (_: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.d("Details", e.message.toString())
                 _state.update { AppDetailsState.Error(DataError.DataBase) }
             }
         }
     }
 
     fun onInstallClick() {
-        if (_state.value !is AppDetailsState.Content) return
+        val currentState = _state.value
+        if (currentState !is AppDetailsState.Content) return
 
-        when ((_state.value as AppDetailsState.Content).installState) {
-            InstallState.Installed -> _state.update {
-                (_state.value as AppDetailsState.Content).copy(
-                    installState = InstallState.NotInstalled
-                )
-            }
+        installJob?.cancel()
+        _state.update { (it as AppDetailsState.Content).copy(installationProgress = null) }
 
-            is InstallState.Installing -> {
-                installJob?.cancel()
-                _state.update { (_state.value as AppDetailsState.Content).copy(installState = InstallState.NotInstalled) }
-            }
-
-            InstallState.NotInstalled -> {
-                installJob = viewModelScope.launch {
-                    appRepository.installApp().collect { progress ->
-                        if (progress != 100) {
-                            _state.update {
-                                (_state.value as AppDetailsState.Content).copy(
-                                    installState = InstallState.Installing(
-                                        progress
-                                    )
-                                )
-                            }
-                        } else {
-                            _state.update {
-                                _events.trySend(AppDetailsEvents.Installed((_state.value as AppDetailsState.Content).appDetails.title))
-                                (_state.value as AppDetailsState.Content).copy(
-                                    installState = InstallState.Installed
-                                )
-
-                            }
-                        }
+        if (currentState.appDetails.isInstalled) {
+            viewModelScope.launch { appRepository.deinstallApp(appId) }
+        } else if (currentState.installationProgress == null) {
+            installJob = viewModelScope.launch {
+                appRepository.installApp(appId).collect { progress ->
+                    _state.update { (it as AppDetailsState.Content).copy(installationProgress = if (progress == 100) null else progress)
                     }
                 }
             }
         }
     }
 
-
-    @AssistedFactory
-    interface Factory {
-        fun create(@Assisted appId: String): AppDetailsViewModel
-    }
+@AssistedFactory
+interface Factory {
+    fun create(@Assisted appId: String): AppDetailsViewModel
+}
 }

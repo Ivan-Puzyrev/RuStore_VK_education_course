@@ -10,12 +10,12 @@ sealed interface AppDetailsState {
     data class Content(
         val appDetails: AppDetails,
         val showCaseAppDetails: List<App>,
-        val installState: InstallState = InstallState.NotInstalled
+        val installationProgress: Int? = null
     ) : AppDetailsState
 }
 
-sealed interface InstallState {
-    data object NotInstalled : InstallState
-    data object Installed : InstallState
-    data class Installing(val progress: Int) : InstallState
-}
+//sealed interface InstallState {
+//    data object NotInstalled : InstallState
+//    data object Installed : InstallState
+//    data class Installing(val progress: Int) : InstallState
+//}

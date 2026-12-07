@@ -7,6 +7,7 @@ interface AppRepository {
     fun getApps(): Flow<List<App>>
     suspend fun getShowcaseApps(appId: String): List<App>
     fun getAppDetailsById(appId: String):  Flow<AppDetails>
-    fun installApp(): Flow<Int>
+    fun installApp(appId: String): Flow<Int>
+    suspend fun deinstallApp(appId: String)
     suspend fun toggleWishlistStatus(id: String)
 }

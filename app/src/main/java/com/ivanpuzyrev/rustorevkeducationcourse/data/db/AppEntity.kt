@@ -5,9 +5,6 @@ import androidx.room.Relation
 
 data class AppEntity(
     @Embedded val appInfoEntity: AppInfoEntity,
-    @Relation(
-        parentColumn = "appInfoId",
-        entityColumn = "appDetailsId"
-    )
+    @Relation(parentColumn = "appInfoId", entityColumn = "appDetailsId")
     val appDetailsEntity: AppDetailsEntity?
 )

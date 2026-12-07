@@ -86,7 +86,7 @@ class AppRepositoryImpl @Inject constructor(
                 mapper.appDetailsEntityToAppDetails(appDetailsEntity)
             }
 
-    override fun installApp(): Flow<Int> = flow {
+    override fun installApp(appId: String): Flow<Int> = flow {
         emit(0)
         delay(100.milliseconds)
         emit((30..60).random())
@@ -95,6 +95,11 @@ class AppRepositoryImpl @Inject constructor(
         delay(1.seconds)
         emit(99)
         delay(1.seconds)
+        appDAO.toggleInstalledStatus(appId)
         emit(100)
+    }
+
+    override suspend fun deinstallApp(appId: String) {
+        appDAO.toggleInstalledStatus(appId)
     }
 }
