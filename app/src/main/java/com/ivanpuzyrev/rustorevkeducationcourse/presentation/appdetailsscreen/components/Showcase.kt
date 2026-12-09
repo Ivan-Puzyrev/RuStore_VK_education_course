@@ -17,11 +17,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ivanpuzyrev.rustorevkeducationcourse.R
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.App
-import com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen.AppCard
+import com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen.ShowcaseAppCard
 
 @Composable
 fun Showcase(
@@ -52,9 +51,9 @@ fun Showcase(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         column.forEach { app ->
-                            AppCard (
+                            ShowcaseAppCard(
                                 app = app,
-                                onCardTap = { onAppTap(app.id) },
+                                onCardTap = { onAppTap(app.id) }
                             )
                         }
                     }
@@ -64,23 +63,23 @@ fun Showcase(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun ShowcasePreview() {
-    val appDetails = App(
-        id = "1",
-        iconUrl = "https://static.rustore.ru/imgproxy/-fb8TfFrlYjwu7wYCEPuKsm4wWkTLBTx_0_a9GpeKfc/preset:web_app_icon_160/plain/https://static.rustore.ru/apk/2027823295/content/ICON/97486018-5785-424d-9cab-4fe496d27c76.png@webp",
-        title = "VK Видео: кино, сериалы, ТВ, мультфильмы и клипы",
-        category = "Развлечение",
-        description = """Смотри кино, мультики, сериалы, ТВ онлайн, спортивные трансляции, короткие видео и фильмы бесплатно на всех устройствах: от смартфона до телевизора. Премьеры и блокбастеры из кинотеатров и онлайн-платформ на твоем девайсе!
-
-Откройте интертеймент без границ с VK Видео: онлайн-просмотр ТВ, новинки кино и сериалов, познавательные и развлекательные видео, мультики для детей (без интернета), эксклюзивный контент, спортивные трансляции и смешные клипы ждут тебя. Ты можешь скачать видео для офлайн просмотра в один клик."""
-    )
-
-    Showcase(
-        appList = buildList {
-            repeat(9) { add(appDetails) }
-        },
-        onAppTap = {}
-    )
-}
+//@Preview(showBackground = true)
+//@Composable
+//private fun ShowcasePreview() {
+//    val appDetails = App(
+//        id = "1",
+//        iconUrl = "https://static.rustore.ru/imgproxy/-fb8TfFrlYjwu7wYCEPuKsm4wWkTLBTx_0_a9GpeKfc/preset:web_app_icon_160/plain/https://static.rustore.ru/apk/2027823295/content/ICON/97486018-5785-424d-9cab-4fe496d27c76.png@webp",
+//        title = "VK Видео: кино, сериалы, ТВ, мультфильмы и клипы",
+//        category = "Развлечение",
+//        description = """Смотри кино, мультики, сериалы, ТВ онлайн, спортивные трансляции, короткие видео и фильмы бесплатно на всех устройствах: от смартфона до телевизора. Премьеры и блокбастеры из кинотеатров и онлайн-платформ на твоем девайсе!
+//
+//Откройте интертеймент без границ с VK Видео: онлайн-просмотр ТВ, новинки кино и сериалов, познавательные и развлекательные видео, мультики для детей (без интернета), эксклюзивный контент, спортивные трансляции и смешные клипы ждут тебя. Ты можешь скачать видео для офлайн просмотра в один клик."""
+//    )
+//
+//    Showcase(
+//        appList = buildList {
+//            repeat(9) { add(appDetails) }
+//        },
+//        onAppTap = {}
+//    )
+//}

@@ -14,7 +14,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -70,21 +69,25 @@ class AppRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun getApps(): Flow<List<App>> = appDAO.getApps().map { appInfoEntities ->
+    override fun getApps(): Flow<List<App>> = appDAO.getAppsFlow().map { appInfoEntities ->
         appInfoEntities.map { mapper.appEntityToApp(it) }
     }
 
-    override suspend fun getShowcaseApps(appId: String): List<App> {
-        return appDAO.getApps().first().shuffled().filter { it.appInfoEntity.appInfoId != appId }
+    override fun getShowcaseApps(appId: String): List<App> {
+        return appDAO.getApps().shuffled().filter { it.appInfoEntity.appInfoId != appId }
             .take(12)
             .map { mapper.appEntityToApp(it) }
     }
 
-    override fun getAppDetailsById(appId: String): Flow<AppDetails> =
-        appDAO.getAppDetailsById(appId)
+    override fun getAppDetailsFlowById(appId: String): Flow<AppDetails> =
+        appDAO.getAppDetailsFlowById(appId)
             .map { appDetailsEntity ->
                 mapper.appDetailsEntityToAppDetails(appDetailsEntity)
             }
+
+    override fun getAppDetailsById(appId: String): AppDetails {
+        return mapper.appDetailsEntityToAppDetails(appDAO.getAppDetailsById(appId))
+    }
 
     override fun installApp(appId: String): Flow<Int> = flow {
         emit(0)

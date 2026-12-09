@@ -3,10 +3,10 @@ package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ivanpuzyrev.rustorevkeducationcourse.R
+import com.ivanpuzyrev.rustorevkeducationcourse.domain.App
+import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppDetails
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppRepository
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.DataError
-import com.ivanpuzyrev.rustorevkeducationcourse.domain.Result
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -14,11 +14,15 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel(assistedFactory = AppDetailsViewModel.Factory::class)
 class AppDetailsViewModel @AssistedInject constructor(
@@ -26,7 +30,11 @@ class AppDetailsViewModel @AssistedInject constructor(
     val appRepository: AppRepository
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow<AppDetailsState>(AppDetailsState.Initial)
+    private val initialApp = appRepository.getAppDetailsById(appId)
+    private val showCaseApps = appRepository.getShowcaseApps(appId)
+
+    private val _state =
+        MutableStateFlow<AppDetailsState>(AppDetailsState.Content(initialApp, showCaseApps))
     val state = _state.asStateFlow()
 
     private val _events = Channel<AppDetailsEvents>()
@@ -46,20 +54,16 @@ class AppDetailsViewModel @AssistedInject constructor(
 
     fun loadApp(appId: String) {
         viewModelScope.launch {
+            delay(1.seconds)
             try {
-                val showCaseApps = appRepository.getShowcaseApps(appId)
-                appRepository.getAppDetailsById(appId).collect { appDetails ->
+                appRepository.getAppDetailsFlowById(appId).collect { appDetails ->
                     _state.update {
-                        if (it is AppDetailsState.Content) it.copy(appDetails = appDetails) else AppDetailsState.Content(
-                            appDetails,
-                            showCaseApps
-                        )
+                        (it as AppDetailsState.Content).copy(appDetails = appDetails)
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
-                Log.d("Details", e.message.toString())
+            } catch (_: Exception) {
                 _state.update { AppDetailsState.Error(DataError.DataBase) }
             }
         }
@@ -77,15 +81,16 @@ class AppDetailsViewModel @AssistedInject constructor(
         } else if (currentState.installationProgress == null) {
             installJob = viewModelScope.launch {
                 appRepository.installApp(appId).collect { progress ->
-                    _state.update { (it as AppDetailsState.Content).copy(installationProgress = if (progress == 100) null else progress)
+                    _state.update {
+                        (it as AppDetailsState.Content).copy(installationProgress = if (progress == 100) null else progress)
                     }
                 }
             }
         }
     }
 
-@AssistedFactory
-interface Factory {
-    fun create(@Assisted appId: String): AppDetailsViewModel
-}
+    @AssistedFactory
+    interface Factory {
+        fun create(@Assisted appId: String): AppDetailsViewModel
+    }
 }

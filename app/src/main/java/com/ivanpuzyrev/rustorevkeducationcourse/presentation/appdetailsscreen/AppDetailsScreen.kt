@@ -1,5 +1,9 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,16 +43,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ivanpuzyrev.rustorevkeducationcourse.R
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.AppDescription
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.AppSpec
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.Developer
+import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.FullscreenScreenshots
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.InstallationProgress
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.Screenshots
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.Showcase
@@ -62,6 +69,8 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun AppDetailsScreen(
     modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     appId: String,
     onBackTap: () -> Unit,
     onAppTap: (String) -> Unit
@@ -116,6 +125,8 @@ fun AppDetailsScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) { Snackbar(snackbarData = it, containerColor = MaterialTheme.colorScheme.secondary) } }
     ) { innerPadding ->
 
+
+
         when (val state = state) {
             is AppDetailsState.Content -> {
                 Column(
@@ -135,13 +146,23 @@ fun AppDetailsScreen(
                         Box(
                             modifier = Modifier
                                 .size(125.dp)
-                                .clip(RoundedCornerShape(16.dp))
+
                         ) {
-                            AppListImage(
-                                modifier = Modifier.fillMaxSize(),
-                                model = state.appDetails.iconUrl,
-                                contentDescription = state.appDetails.title
-                            )
+                            with(sharedTransitionScope) {
+                                AppListImage(
+                                    modifier = Modifier
+                                        .sharedBounds(
+                                            sharedContentState = rememberSharedContentState(key = "image-${appId}"),
+                                            animatedVisibilityScope = animatedVisibilityScope
+                                        )
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .fillMaxSize()
+
+                                    ,
+                                    model = state.appDetails.iconUrl,
+                                    contentDescription = state.appDetails.title
+                                )
+                            }
                             state.installationProgress?.let {
                                 InstallationProgress(progress = it)
                             }
@@ -151,14 +172,24 @@ fun AppDetailsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = state.appDetails.category,
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                            Text(
-                                text = state.appDetails.title,
-                                style = MaterialTheme.typography.headlineLarge
-                            )
+                            with(sharedTransitionScope) {
+                                Text(
+                                    modifier = Modifier.sharedBounds(
+                                        sharedContentState = rememberSharedContentState(key = "category-${appId}"),
+                                        animatedVisibilityScope = animatedVisibilityScope
+                                    ),
+                                    text = state.appDetails.category,
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                                Text(
+                                    modifier = Modifier.sharedBounds(
+                                        sharedContentState = rememberSharedContentState(key = "title-${appId}"),
+                                        animatedVisibilityScope = animatedVisibilityScope
+                                    ),
+                                    text = state.appDetails.title,
+                                    style = MaterialTheme.typography.headlineLarge
+                                )
+                            }
                             Text(
                                 text = state.appDetails.developer,
                                 style = MaterialTheme.typography.bodySmall
@@ -203,21 +234,25 @@ fun AppDetailsScreen(
                     Screenshots(
                         screenshotsUrls = state.appDetails.screenshotsUrls
                     )
+                    with(sharedTransitionScope) {
+                        Column(modifier = Modifier
+                            .sharedBounds(
+                                sharedContentState = rememberSharedContentState(key = "description-${appId}"),
+                                animatedVisibilityScope = animatedVisibilityScope
+                            ), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            AppDescription(description = state.appDetails.description)
+                            HorizontalDivider(modifier = Modifier.fillMaxWidth())
 
-                    AppDescription(
-                        description = state.appDetails.description
-                    )
+                            Developer(developer = state.appDetails.developer)
 
-                    HorizontalDivider(modifier = Modifier.fillMaxWidth())
+                            HorizontalDivider(modifier = Modifier.fillMaxWidth())
 
-                    Developer(developer = state.appDetails.developer)
-
-                    HorizontalDivider(modifier = Modifier.fillMaxWidth())
-
-                    Showcase(
-                        appList = state.showCaseAppDetails,
-                        onAppTap = onAppTap
-                    )
+                            Showcase(
+                                appList = state.showCaseAppDetails,
+                                onAppTap = onAppTap
+                            )
+                        }
+                    }
                 }
             }
 
@@ -226,8 +261,6 @@ fun AppDetailsScreen(
                     viewModel.loadApp(appId)
                 }
             }
-
-            AppDetailsState.Initial -> {}
         }
 
     }
@@ -256,12 +289,12 @@ private fun ObserveEvents(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun AppDetailsScreenPreview() {
-    AppDetailsScreen(
-        appId = "fa2e31b8-1234-4cf7-9914-108a170a1b01",
-        onBackTap = {},
-        onAppTap = {}
-    )
-}
+//@Preview(showBackground = true)
+//@Composable
+//private fun AppDetailsScreenPreview() {
+//    AppDetailsScreen(
+//        appId = "fa2e31b8-1234-4cf7-9914-108a170a1b01",
+//        onBackTap = {},
+//        onAppTap = {}
+//    )
+//}

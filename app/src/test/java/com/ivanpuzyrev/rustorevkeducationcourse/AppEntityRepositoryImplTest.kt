@@ -51,7 +51,7 @@ class AppEntityRepositoryImplTest {
     fun `get app by id EXPECT an app with the same id`() = runTest {
         val mockedAppDetailsDTO = createAppDetailsDTO()
         whenever(appListApi.loadAppDetailsById("first")).thenReturn(mockedAppDetailsDTO)
-        val appDetails = repository.getAppDetailsById("first") as Result.Success
+        val appDetails = repository.getAppDetailsFlowById("first") as Result.Success
         assertEquals("first", appDetails.data.id)
     }
 
@@ -59,7 +59,7 @@ class AppEntityRepositoryImplTest {
     fun `get app by id EXPECT a one call of loadAppDetailsById`() = runTest {
         val mockedAppDetailsDTO = createAppDetailsDTO()
         whenever(appListApi.loadAppDetailsById("first")).thenReturn(mockedAppDetailsDTO)
-        repository.getAppDetailsById("first")
+        repository.getAppDetailsFlowById("first")
         verify(appListApi).loadAppDetailsById("first")
     }
 

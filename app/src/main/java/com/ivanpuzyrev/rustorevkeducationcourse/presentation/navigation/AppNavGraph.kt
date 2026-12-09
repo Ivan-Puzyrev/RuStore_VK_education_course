@@ -3,6 +3,7 @@ package com.ivanpuzyrev.rustorevkeducationcourse.presentation.navigation
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -18,38 +19,42 @@ fun AppNavGraph(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val activity = LocalActivity.current
 
-    NavHost(
-        modifier = modifier,
-        navController = navController,
-        startDestination = AppListDestination.AppList,
-        enterTransition = { EnterTransition.None },
-        exitTransition = { ExitTransition.None }
-    ) {
+    SharedTransitionLayout {
+        NavHost(
+            modifier = modifier,
+            navController = navController,
+            startDestination = AppListDestination.AppList
+        ) {
+            composable<AppListDestination.AppList> {
+                AppListScreen(
+                    onCardTap = {
+                        navController.navigate(AppListDestination.AppScreen(it))
+                    },
+                    onBackTap = {
+                        activity?.finish()
+                    },
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    animatedVisibilityScope = this@composable
+                )
+            }
 
-        composable<AppListDestination.AppList> {
-            AppListScreen(
-                onCardTap = {
-                    navController.navigate(AppListDestination.AppScreen(it))
-                },
-                onBackTap = {
-                    activity?.finish()
-                }
-            )
-        }
+            composable<AppListDestination.AppScreen> { backStackEntry ->
+                val appId = backStackEntry.toRoute<AppListDestination.AppScreen>().appId
 
-        composable<AppListDestination.AppScreen> { backStackEntry ->
-            val appId = backStackEntry.toRoute<AppListDestination.AppScreen>().appId
-
-            AppDetailsScreen(
-                appId = appId,
-                onBackTap = {
-                    navController.popBackStack()
-                },
-                onAppTap = {
-                    navController.navigate(AppListDestination.AppScreen(it)) {
-                        popUpTo(AppListDestination.AppList)
-                    }
-                })
+                AppDetailsScreen(
+                    appId = appId,
+                    onBackTap = {
+                        navController.popBackStack()
+                    },
+                    onAppTap = {
+                        navController.navigate(AppListDestination.AppScreen(it)) {
+                            popUpTo(AppListDestination.AppList)
+                        }
+                    },
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    animatedVisibilityScope = this@composable
+                )
+            }
         }
     }
 }

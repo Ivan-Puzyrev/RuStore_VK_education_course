@@ -1,5 +1,7 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -45,6 +47,8 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun AppListScreen(
     modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     onCardTap: (String) -> Unit,
     onBackTap: () -> Unit
 ) {
@@ -94,20 +98,22 @@ fun AppListScreen(
 
         when (val state = state) {
             is AppListState.Content -> {
-                LazyColumn(
-                    modifier = modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    contentPadding = PaddingValues(16.dp)
-                ) {
-                    items(items = state.apps, key = { it.iconUrl }) {
-                        AppCard(
-                            modifier = Modifier.animateItem(),
-                            app = it,
-                            onCardTap = onCardTap)
+                    LazyColumn(
+                        modifier = modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        contentPadding = PaddingValues(16.dp)
+                    ) {
+                        items(items = state.apps, key = { it.iconUrl }) {
+                            AppCard(
+                                modifier = Modifier.animateItem(),
+                                sharedTransitionScope = sharedTransitionScope,
+                                animatedVisibilityScope = animatedVisibilityScope,
+                                app = it,
+                                onCardTap = onCardTap)
+                        }
                     }
-                }
             }
 
             AppListState.Loading -> {
@@ -155,8 +161,8 @@ private fun ObserveEvents(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun AppListScreenPreview() {
-    AppListScreen(onCardTap = {}, onBackTap = {})
-}
+//@Preview(showBackground = true)
+//@Composable
+//private fun AppListScreenPreview() {
+//    AppListScreen(onCardTap = {}, onBackTap = {})
+//}
