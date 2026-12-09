@@ -7,18 +7,19 @@ import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppRepository
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.DataError
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.Result
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class AppListViewModel @Inject constructor(val appRepository: AppRepository) : ViewModel() {
@@ -27,6 +28,7 @@ class AppListViewModel @Inject constructor(val appRepository: AppRepository) : V
     val state = _state.asStateFlow()
 
     private val isWihListModeFlow = MutableStateFlow(false)
+    private val searchQueryFlow = MutableStateFlow("")
 
     private val _events = Channel<AppListEvent>()
     val events = _events.receiveAsFlow()
@@ -46,10 +48,10 @@ class AppListViewModel @Inject constructor(val appRepository: AppRepository) : V
                     _state.update { AppListState.Error(downloadAppsResult.error) }
                 }
             }
-            combine(isWihListModeFlow, appsFlow) { isWihListMode, apps ->
+            combine(isWihListModeFlow, appsFlow, searchQueryFlow) { isWihListMode, apps, searchQuery ->
                 _state.update {
                     val filteredList =
-                        if (isWihListMode) apps.filter { it.appDetails?.isInWishlist == true } else apps
+                        if (isWihListMode) apps.filter { it.appDetails?.isInWishlist == true && it.title.lowercase().contains(searchQuery) } else apps.filter { it.title.lowercase().contains(searchQuery) }
                     AppListState.Content(apps = filteredList, isWishlistMode = isWihListMode)
                 }
             }.catch {
@@ -63,7 +65,9 @@ class AppListViewModel @Inject constructor(val appRepository: AppRepository) : V
         isWihListModeFlow.update { !it }
     }
 
-    fun clickLogo() {
-        _events.trySend(AppListEvent.LogoClicked)
+    fun search(query: String) {
+        searchQueryFlow.update { query.lowercase() }
     }
+
+
 }

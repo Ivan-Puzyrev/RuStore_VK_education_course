@@ -1,6 +1,7 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -21,6 +22,7 @@ import com.ivanpuzyrev.rustorevkeducationcourse.R
 fun AppListToolBar(
     modifier: Modifier = Modifier,
     scrollBehavior: TopAppBarScrollBehavior,
+    title: (@Composable () -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null,
     onBackTap: () -> Unit
 ) {
@@ -28,7 +30,7 @@ fun AppListToolBar(
     TopAppBar(
         modifier = modifier,
         colors = TopAppBarDefaults.topAppBarColors().copy(containerColor = MaterialTheme.colorScheme.primary, scrolledContainerColor = MaterialTheme.colorScheme.primary),
-        title = { },
+        title = { title?.invoke() },
         navigationIcon = {
                 IconButton(onClick = onBackTap) {
                     Icon(

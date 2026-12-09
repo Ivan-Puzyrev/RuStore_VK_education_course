@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -61,7 +64,9 @@ fun AppListScreen(
     ObserveEvents(viewModel.events, snackbarHostState)
 
     Scaffold(
-        modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             AppListToolBar(
                 actions = {
@@ -77,16 +82,13 @@ fun AppListScreen(
                                     tint = MaterialTheme.colorScheme.onPrimary
                                 )
                             }
-                            IconButton(
-                                onClick = { }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Share,
-                                    contentDescription = stringResource(R.string.share_button),
-                                    tint = MaterialTheme.colorScheme.onPrimary
-                                )
-                            }
                         }
+                    }
+                },
+                title = {
+                    if (state is AppListState.Content)
+                    SimpleSearchField(modifier = Modifier.fillMaxWidth()) {
+                        viewModel.search(it)
                     }
                 },
                 onBackTap = onBackTap,
@@ -105,6 +107,11 @@ fun AppListScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         contentPadding = PaddingValues(16.dp)
                     ) {
+                        item {
+                            if (state.apps.isEmpty()) {
+                                Text(modifier = Modifier.fillMaxWidth().padding(16.dp), text = "Ничего не найдено", textAlign = TextAlign.Center)
+                            }
+                        }
                         items(items = state.apps, key = { it.iconUrl }) {
                             AppCard(
                                 modifier = Modifier.animateItem(),
