@@ -1,9 +1,8 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +22,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,10 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -127,8 +122,23 @@ fun AppDetailsScreen(
 
 
 
+
         when (val state = state) {
             is AppDetailsState.Content -> {
+
+                BackHandler(enabled = state.isFullscreenScreenshotMode != -1) {
+                    viewModel.closeFullscreenScreenshotMode()
+                }
+
+                if (state.isFullscreenScreenshotMode != -1) {
+                    FullscreenScreenshots(
+                        modifier = Modifier.zIndex(1f),
+                        screenshotsUrls = state.appDetails.screenshotsUrls,
+                        initialPage = state.isFullscreenScreenshotMode
+                    ) {
+                        viewModel.closeFullscreenScreenshotMode()
+                    }
+                }
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -232,7 +242,8 @@ fun AppDetailsScreen(
                     }
 
                     Screenshots(
-                        screenshotsUrls = state.appDetails.screenshotsUrls
+                        screenshotsUrls = state.appDetails.screenshotsUrls,
+                        onScreenshotClick = { viewModel.openFullscreenScreenshotMode(it) }
                     )
                     with(sharedTransitionScope) {
                         Column(modifier = Modifier

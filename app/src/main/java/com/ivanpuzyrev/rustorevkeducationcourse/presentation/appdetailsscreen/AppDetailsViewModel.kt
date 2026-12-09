@@ -1,10 +1,7 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ivanpuzyrev.rustorevkeducationcourse.domain.App
-import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppDetails
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppRepository
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.DataError
 import dagger.assisted.Assisted
@@ -17,11 +14,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel(assistedFactory = AppDetailsViewModel.Factory::class)
@@ -87,6 +82,14 @@ class AppDetailsViewModel @AssistedInject constructor(
                 }
             }
         }
+    }
+
+    fun closeFullscreenScreenshotMode() {
+        _state.update { (it as AppDetailsState.Content).copy(isFullscreenScreenshotMode = -1) }
+    }
+
+    fun openFullscreenScreenshotMode(initialPage: Int) {
+        _state.update { (it as AppDetailsState.Content).copy(isFullscreenScreenshotMode = initialPage) }
     }
 
     @AssistedFactory

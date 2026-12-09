@@ -1,6 +1,7 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components
 
 import android.content.res.Configuration
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,7 +28,7 @@ import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppDetails
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListImage
 
 @Composable
-fun Screenshots(modifier: Modifier = Modifier, screenshotsUrls: List<String>) {
+fun Screenshots(modifier: Modifier = Modifier, screenshotsUrls: List<String>, onScreenshotClick: (Int) -> Unit) {
 
     val numberOfScreenshotsOnPage = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 4 else 2
     val pagerState = rememberPagerState { screenshotsUrls.size / numberOfScreenshotsOnPage }
@@ -49,7 +50,8 @@ fun Screenshots(modifier: Modifier = Modifier, screenshotsUrls: List<String>) {
                         modifier = Modifier
                             .weight(1f)
                             .aspectRatio(1f)
-                            .clip(RoundedCornerShape(8.dp)),
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { onScreenshotClick(screenshotsUrls.indexOf(screenshot)) },
                         screenshot,
                         null
                     )
@@ -82,5 +84,5 @@ private fun ScreenshotsPreview() {
             "https://static.rustore.ru/imgproxy/s07-iEDuleCwnodV98yOZ1Nu-Hr1GgLGl_TVRtQkPzk/preset:web_scr_prt_384/plain/https://static.rustore.ru/2026/4/15/f7/apk/2027823295/content/SCREENSHOT/576f9603-1e46-42c8-9846-1b46e740d5a2.png@webp"
         )
     )
-    Screenshots(screenshotsUrls = appDetails.screenshotsUrls)
+    Screenshots(screenshotsUrls = appDetails.screenshotsUrls) {}
 }
