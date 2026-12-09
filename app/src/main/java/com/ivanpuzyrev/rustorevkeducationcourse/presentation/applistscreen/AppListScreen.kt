@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -77,6 +79,7 @@ fun AppListScreen(
                                 onClick = { viewModel.toggleWishListMode() }
                             ) {
                                 Icon(
+                                    modifier = Modifier.size(30.dp),
                                     imageVector = if (state.isWishlistMode) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                     contentDescription = stringResource(R.string.share_button),
                                     tint = MaterialTheme.colorScheme.onPrimary

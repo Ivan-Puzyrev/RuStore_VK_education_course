@@ -73,21 +73,17 @@ class AppRepositoryImpl @Inject constructor(
         appInfoEntities.map { mapper.appEntityToApp(it) }
     }
 
-    override fun getShowcaseApps(appId: String): List<App> {
+    override suspend fun getShowcaseApps(appId: String): List<App> {
         return appDAO.getApps().shuffled().filter { it.appInfoEntity.appInfoId != appId }
             .take(12)
             .map { mapper.appEntityToApp(it) }
     }
 
-    override fun getAppDetailsFlowById(appId: String): Flow<AppDetails> =
-        appDAO.getAppDetailsFlowById(appId)
+    override fun getAppDetailsById(appId: String): Flow<AppDetails> =
+        appDAO.getAppDetailsById(appId)
             .map { appDetailsEntity ->
                 mapper.appDetailsEntityToAppDetails(appDetailsEntity)
             }
-
-    override fun getAppDetailsById(appId: String): AppDetails {
-        return mapper.appDetailsEntityToAppDetails(appDAO.getAppDetailsById(appId))
-    }
 
     override fun installApp(appId: String): Flow<Int> = flow {
         emit(0)

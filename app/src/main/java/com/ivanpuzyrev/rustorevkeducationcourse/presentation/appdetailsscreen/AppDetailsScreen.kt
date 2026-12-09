@@ -96,6 +96,7 @@ fun AppDetailsScreen(
                                 onClick = { viewModel.toggleWishlistStatus() }
                             ) {
                                 Icon(
+                                    modifier = Modifier.size(30.dp),
                                     imageVector = if (state.appDetails.isInWishlist) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                     contentDescription = stringResource(R.string.share_button),
                                     tint = MaterialTheme.colorScheme.onPrimary
@@ -272,6 +273,8 @@ fun AppDetailsScreen(
                     viewModel.loadApp(appId)
                 }
             }
+
+            AppDetailsState.Initial -> {}
         }
 
     }

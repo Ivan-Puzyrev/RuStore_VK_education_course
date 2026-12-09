@@ -22,13 +22,10 @@ interface AppDAO {
 
     @Transaction
     @Query("SELECT * FROM app_info_entities")
-    fun getApps(): List<AppEntity>
+    suspend fun getApps(): List<AppEntity>
 
     @Query("SELECT * FROM app_details_entities WHERE appDetailsId = :appDetailsId")
-    fun getAppDetailsFlowById(appDetailsId: String): Flow<AppDetailsEntity>
-
-    @Query("SELECT * FROM app_details_entities WHERE appDetailsId = :appDetailsId")
-    fun getAppDetailsById(appDetailsId: String): AppDetailsEntity
+    fun getAppDetailsById(appDetailsId: String): Flow<AppDetailsEntity>
 
     @Query("UPDATE app_details_entities SET isInWishlist = NOT isInWishlist WHERE appDetailsId = :appDetailsId")
     suspend fun toggleWishlistStatus(appDetailsId: String)

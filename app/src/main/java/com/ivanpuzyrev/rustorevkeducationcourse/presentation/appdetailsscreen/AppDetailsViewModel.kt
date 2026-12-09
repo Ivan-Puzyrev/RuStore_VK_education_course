@@ -1,5 +1,6 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppRepository
@@ -11,13 +12,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel(assistedFactory = AppDetailsViewModel.Factory::class)
 class AppDetailsViewModel @AssistedInject constructor(
@@ -25,11 +24,7 @@ class AppDetailsViewModel @AssistedInject constructor(
     val appRepository: AppRepository
 ) : ViewModel() {
 
-    private val initialApp = appRepository.getAppDetailsById(appId)
-    private val showCaseApps = appRepository.getShowcaseApps(appId)
-
-    private val _state =
-        MutableStateFlow<AppDetailsState>(AppDetailsState.Content(initialApp, showCaseApps))
+    private val _state = MutableStateFlow<AppDetailsState>( AppDetailsState.Initial)
     val state = _state.asStateFlow()
 
     private val _events = Channel<AppDetailsEvents>()
@@ -49,16 +44,19 @@ class AppDetailsViewModel @AssistedInject constructor(
 
     fun loadApp(appId: String) {
         viewModelScope.launch {
-            delay(1.seconds)
+            val showCaseApps = appRepository.getShowcaseApps(appId)
             try {
-                appRepository.getAppDetailsFlowById(appId).collect { appDetails ->
-                    _state.update {
-                        (it as AppDetailsState.Content).copy(appDetails = appDetails)
+                appRepository.getAppDetailsById(appId).collect { appDetails ->
+                    _state.update { currentState ->
+                        if (currentState is AppDetailsState.Content) {
+                            currentState.copy(appDetails = appDetails)
+                        } else AppDetailsState.Content(appDetails, showCaseApps)
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Log.d("Error", e.toString())
                 _state.update { AppDetailsState.Error(DataError.DataBase) }
             }
         }
