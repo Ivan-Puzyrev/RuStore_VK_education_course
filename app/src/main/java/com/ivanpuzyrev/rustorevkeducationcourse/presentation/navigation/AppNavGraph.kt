@@ -30,9 +30,6 @@ fun AppNavGraph(modifier: Modifier = Modifier) {
                     onCardTap = {
                         navController.navigate(AppListDestination.AppScreen(it))
                     },
-                    onBackTap = {
-                        activity?.finish()
-                    },
                     sharedTransitionScope = this@SharedTransitionLayout,
                     animatedVisibilityScope = this@composable
                 )

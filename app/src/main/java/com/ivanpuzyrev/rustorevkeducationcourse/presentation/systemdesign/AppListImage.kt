@@ -1,6 +1,7 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -10,6 +11,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 
@@ -20,7 +22,7 @@ fun AppListImage(modifier: Modifier, model: String, contentDescription: String?)
         model = model,
         contentDescription = contentDescription,
         loading = {
-            Box(contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 CircularWavyProgressIndicator(modifier = Modifier.size(32.dp))
             }
         },

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,7 +41,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -51,9 +55,10 @@ import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.co
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.AppSpec
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.Developer
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.FullscreenScreenshots
+import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.HorizontalUncontainedCarouselSample
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.InstallationProgress
-import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.Screenshots
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.Showcase
+import com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen.FavoriteButton
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListImage
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListToolBar
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.ErrorMessage
@@ -91,17 +96,15 @@ fun AppDetailsScreen(
                 actions = {
                     val state = state
                     if (state is AppDetailsState.Content) {
-                        Row {
-                            IconButton(
-                                onClick = { viewModel.toggleWishlistStatus() }
-                            ) {
-                                Icon(
-                                    modifier = Modifier.size(30.dp),
-                                    imageVector = if (state.appDetails.isInWishlist) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                    contentDescription = stringResource(R.string.share_button),
-                                    tint = MaterialTheme.colorScheme.onPrimary
-                                )
-                            }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FavoriteButton(
+                                modifier = Modifier.size(30.dp),
+                                isFavorite = state.appDetails.isInWishlist,
+                                onFavoriteChange = { viewModel.toggleWishlistStatus() }
+                            )
                             IconButton(
                                 onClick = { }
                             ) {
@@ -118,10 +121,15 @@ fun AppDetailsScreen(
                 onBackTap = onBackTap
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) { Snackbar(snackbarData = it, containerColor = MaterialTheme.colorScheme.secondary) } }
+        snackbarHost = {
+            SnackbarHost(snackbarHostState) {
+                Snackbar(
+                    snackbarData = it,
+                    containerColor = MaterialTheme.colorScheme.secondary
+                )
+            }
+        }
     ) { innerPadding ->
-
-
 
 
         when (val state = state) {
@@ -154,28 +162,24 @@ fun AppDetailsScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(125.dp)
-
-                        ) {
-                            with(sharedTransitionScope) {
+                        with(sharedTransitionScope) {
+                            Box(
+                                modifier = Modifier
+                                    .sharedBounds(
+                                        sharedContentState = rememberSharedContentState(key = "image-${appId}"),
+                                        animatedVisibilityScope = animatedVisibilityScope
+                                    )
+                                    .size(125.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                            ) {
                                 AppListImage(
-                                    modifier = Modifier
-                                        .sharedBounds(
-                                            sharedContentState = rememberSharedContentState(key = "image-${appId}"),
-                                            animatedVisibilityScope = animatedVisibilityScope
-                                        )
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .fillMaxSize()
-
-                                    ,
+                                    modifier = Modifier.fillMaxSize(),
                                     model = state.appDetails.iconUrl,
                                     contentDescription = state.appDetails.title
                                 )
-                            }
-                            state.installationProgress?.let {
-                                InstallationProgress(progress = it)
+                                state.installationProgress?.let {
+                                    InstallationProgress(progress = it)
+                                }
                             }
                         }
 
@@ -237,21 +241,30 @@ fun AppDetailsScreen(
                         ) {
                             Text(
                                 modifier = Modifier.padding(4.dp),
-                                text = if (state.appDetails.isInstalled) stringResource(R.string.delete) else stringResource(R.string.install)
+                                text = if (state.appDetails.isInstalled) stringResource(R.string.delete) else stringResource(
+                                    R.string.install
+                                )
                             )
                         }
                     }
 
-                    Screenshots(
+                    HorizontalUncontainedCarouselSample (
+                        modifier = Modifier.requiredWidth(LocalWindowInfo.current.containerDpSize.width),
                         screenshotsUrls = state.appDetails.screenshotsUrls,
                         onScreenshotClick = { viewModel.openFullscreenScreenshotMode(it) }
                     )
+//                    Screenshots(
+//                        screenshotsUrls = state.appDetails.screenshotsUrls,
+//                        onScreenshotClick = { viewModel.openFullscreenScreenshotMode(it) }
+//                    )
                     with(sharedTransitionScope) {
-                        Column(modifier = Modifier
-                            .sharedBounds(
-                                sharedContentState = rememberSharedContentState(key = "description-${appId}"),
-                                animatedVisibilityScope = animatedVisibilityScope
-                            ), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Column(
+                            modifier = Modifier
+                                .sharedBounds(
+                                    sharedContentState = rememberSharedContentState(key = "description-${appId}"),
+                                    animatedVisibilityScope = animatedVisibilityScope
+                                ), verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
                             AppDescription(description = state.appDetails.description)
                             HorizontalDivider(modifier = Modifier.fillMaxWidth())
 

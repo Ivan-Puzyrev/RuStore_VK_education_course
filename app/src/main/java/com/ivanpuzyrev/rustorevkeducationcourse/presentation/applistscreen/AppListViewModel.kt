@@ -29,6 +29,7 @@ class AppListViewModel @Inject constructor(val appRepository: AppRepository) : V
 
     private val isWihListModeFlow = MutableStateFlow(false)
     private val searchQueryFlow = MutableStateFlow("")
+    private val sortingFlow = MutableStateFlow(SortingStatus.NOT_SORTED)
 
     private val _events = Channel<AppListEvent>()
     val events = _events.receiveAsFlow()
@@ -48,11 +49,24 @@ class AppListViewModel @Inject constructor(val appRepository: AppRepository) : V
                     _state.update { AppListState.Error(downloadAppsResult.error) }
                 }
             }
-            combine(isWihListModeFlow, appsFlow, searchQueryFlow) { isWihListMode, apps, searchQuery ->
+            combine(
+                isWihListModeFlow,
+                appsFlow,
+                searchQueryFlow,
+                sortingFlow
+            ) { isWihListMode, apps, searchQuery, sorting ->
                 _state.update {
                     val filteredList =
-                        if (isWihListMode) apps.filter { it.appDetails?.isInWishlist == true && it.title.lowercase().contains(searchQuery) } else apps.filter { it.title.lowercase().contains(searchQuery) }
-                    AppListState.Content(apps = filteredList, isWishlistMode = isWihListMode)
+                        if (isWihListMode) apps.filter {
+                            it.appDetails?.isInWishlist == true && it.title.lowercase()
+                                .contains(searchQuery)
+                        } else apps.filter { it.title.lowercase().contains(searchQuery) }
+                    val sortedList = when (sorting) {
+                        SortingStatus.NOT_SORTED -> filteredList
+                        SortingStatus.ASCENDING_SORTED -> filteredList.sortedBy { it.title }
+                        SortingStatus.DESCENDING_SORTED -> filteredList.sortedByDescending { it.title }
+                    }
+                    AppListState.Content(apps = sortedList, isWishlistMode = isWihListMode, sortingStatus = sorting)
                 }
             }.catch {
                 Log.d("AppList", it.message.toString())
@@ -67,6 +81,14 @@ class AppListViewModel @Inject constructor(val appRepository: AppRepository) : V
 
     fun search(query: String) {
         searchQueryFlow.update { query.lowercase() }
+    }
+
+    fun sortApps() {
+        sortingFlow.update { when(it) {
+            SortingStatus.NOT_SORTED -> SortingStatus.ASCENDING_SORTED
+            SortingStatus.ASCENDING_SORTED -> SortingStatus.DESCENDING_SORTED
+            SortingStatus.DESCENDING_SORTED -> SortingStatus.ASCENDING_SORTED
+        } }
     }
 
 

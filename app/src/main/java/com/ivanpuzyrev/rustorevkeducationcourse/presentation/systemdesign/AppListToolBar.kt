@@ -24,7 +24,7 @@ fun AppListToolBar(
     scrollBehavior: TopAppBarScrollBehavior,
     title: (@Composable () -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null,
-    onBackTap: () -> Unit
+    onBackTap: (() -> Unit)? = null
 ) {
 
     TopAppBar(
@@ -32,7 +32,8 @@ fun AppListToolBar(
         colors = TopAppBarDefaults.topAppBarColors().copy(containerColor = MaterialTheme.colorScheme.primary, scrolledContainerColor = MaterialTheme.colorScheme.primary),
         title = { title?.invoke() },
         navigationIcon = {
-                IconButton(onClick = onBackTap) {
+            onBackTap?.let {
+                IconButton(onClick = it) {
                     Icon(
                         modifier = Modifier.size(32.dp),
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -40,6 +41,7 @@ fun AppListToolBar(
                         tint = MaterialTheme.colorScheme.onPrimary
                     )
                 }
+            }
         },
         actions = {
             Box(Modifier.padding(end = 16.dp)) {

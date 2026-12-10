@@ -26,10 +26,8 @@ class AppDetailsViewModel @AssistedInject constructor(
 
     private val _state = MutableStateFlow<AppDetailsState>( AppDetailsState.Initial)
     val state = _state.asStateFlow()
-
     private val _events = Channel<AppDetailsEvents>()
     val events = _events.receiveAsFlow()
-
     private var installJob: Job? = null
 
     init {

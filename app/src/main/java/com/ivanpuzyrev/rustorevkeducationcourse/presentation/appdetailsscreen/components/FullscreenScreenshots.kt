@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListImage
 
 @Composable
@@ -30,8 +31,7 @@ fun FullscreenScreenshots(
     onCloseClick: () -> Unit
 ) {
 
-    val pagerState =
-        rememberPagerState(initialPage = initialPage, pageCount = { screenshotsUrls.size })
+    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { screenshotsUrls.size })
 
     Box(modifier = modifier
         .fillMaxSize()
@@ -43,6 +43,7 @@ fun FullscreenScreenshots(
         .background(Color.Black.copy(0.85f))) {
         Box(
             modifier = Modifier
+                .zIndex(1f)
                 .align(Alignment.TopStart)
                 .padding(top = 40.dp, start = 20.dp)
                 .clickable(onClick = onCloseClick),
