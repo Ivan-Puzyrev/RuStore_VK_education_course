@@ -64,7 +64,6 @@ fun AppCard(modifier: Modifier = Modifier,
                     modifier = Modifier.sharedBounds(
                         sharedContentState = rememberSharedContentState(key = "category-${app.id}"),
                         animatedVisibilityScope = animatedVisibilityScope
-//                        )
                     ),
                     text = app.category,
                     style = MaterialTheme.typography.labelMedium

@@ -1,6 +1,9 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen
 
+import android.R.attr.text
+import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +66,7 @@ import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppLis
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListToolBar
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.ErrorMessage
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.utils.toUIText
+import dagger.hilt.android.internal.managers.FragmentComponentManager.findActivity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 
@@ -106,7 +110,9 @@ fun AppDetailsScreen(
                                 onFavoriteChange = { viewModel.toggleWishlistStatus() }
                             )
                             IconButton(
-                                onClick = { }
+                                onClick = {
+                                    viewModel.shareApp(state.appDetails.title)
+                                }
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Share,
@@ -248,7 +254,7 @@ fun AppDetailsScreen(
                         }
                     }
 
-                    HorizontalUncontainedCarouselSample (
+                    HorizontalUncontainedCarouselSample(
                         modifier = Modifier.requiredWidth(LocalWindowInfo.current.containerDpSize.width),
                         screenshotsUrls = state.appDetails.screenshotsUrls,
                         onScreenshotClick = { viewModel.openFullscreenScreenshotMode(it) }
@@ -299,7 +305,8 @@ private fun ObserveEvents(
     snackbarHostState: SnackbarHostState,
 ) {
     val installedMessage = stringResource(R.string.installed)
-    val logoClicked = stringResource(R.string.logo_clicked)
+    val shareAppTemplate = stringResource(R.string.share_app)
+    val activity = LocalActivity.current
 
     LaunchedEffect(Unit) {
         events.collectLatest { event ->
@@ -308,8 +315,13 @@ private fun ObserveEvents(
                     snackbarHostState.showSnackbar("${event.appName} $installedMessage")
                 }
 
-                AppDetailsEvents.LogoClicked -> {
-                    snackbarHostState.showSnackbar(logoClicked)
+                is AppDetailsEvents.ShareApp -> {
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, shareAppTemplate.format(event.appName))
+                    }
+                    val chooser = Intent.createChooser(sendIntent, event.appName)
+                    activity?.startActivity(chooser)
                 }
             }
         }

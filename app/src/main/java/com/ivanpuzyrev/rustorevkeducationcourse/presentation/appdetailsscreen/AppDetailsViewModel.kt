@@ -88,6 +88,10 @@ class AppDetailsViewModel @AssistedInject constructor(
         _state.update { (it as AppDetailsState.Content).copy(isFullscreenScreenshotMode = initialPage) }
     }
 
+    fun shareApp(appName: String) {
+        _events.trySend(AppDetailsEvents.ShareApp(appName))
+    }
+
     @AssistedFactory
     interface Factory {
         fun create(@Assisted appId: String): AppDetailsViewModel

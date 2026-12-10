@@ -13,6 +13,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,11 +32,16 @@ fun AppDescription(modifier: Modifier = Modifier, description: String) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = stringResource(R.string.app_description),
-            style = MaterialTheme.typography.headlineSmall
+            style = MaterialTheme.typography.headlineMedium
         )
         Text(
             text = description,
-            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Justify,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                lineBreak = LineBreak.Paragraph,
+                hyphens = Hyphens.Auto,
+                localeList = LocaleList("ru")
+            ),
             maxLines = if (isCollapsed) 1 else Int.MAX_VALUE,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { hasOverFlow = it.hasVisualOverflow }

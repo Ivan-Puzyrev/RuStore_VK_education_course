@@ -86,17 +86,11 @@ fun AppListScreen(
                             ) {
                                     Icon(
                                         modifier = Modifier.size(30.dp),
-                                        imageVector =
-                                            ImageVector.vectorResource(
-                                                if (state.sortingStatus == SortingStatus.ASCENDING_SORTED) R.drawable.sort_alphabetical_descending else R.drawable.sort_alphabetical_ascending
-                                            )
-                                        ,
+                                        imageVector = ImageVector.vectorResource(R.drawable.sort_alphabetical_variant),
                                         contentDescription = "Сортировать",
                                         tint = MaterialTheme.colorScheme.onPrimary
                                     )
                             }
-
-
                         }
                     }
                 },

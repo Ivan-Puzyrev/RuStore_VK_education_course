@@ -20,23 +20,17 @@ import com.ivanpuzyrev.rustorevkeducationcourse.R
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppDetails
 
 @Composable
-fun Developer(modifier: Modifier = Modifier, developer: String, onDeveloperTap: (String) -> Unit = {}) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable { onDeveloperTap(developer) },
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+fun Developer(modifier: Modifier = Modifier, developer: String) {
+        Column(
+            modifier = modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(text = developer, style = MaterialTheme.typography.bodyMedium)
             Text(
                 text = stringResource(R.string.developer),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
-        Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-    }
 }
 
 @Preview(showBackground = true)
@@ -63,7 +57,6 @@ private fun DeveloperPreview() {
         )
     )
     Developer(
-        developer = appDetails.developer,
-        onDeveloperTap = {}
+        developer = appDetails.developer
     )
 }
