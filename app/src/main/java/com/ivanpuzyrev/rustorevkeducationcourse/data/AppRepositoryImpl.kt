@@ -33,6 +33,38 @@ class AppRepositoryImpl @Inject constructor(
         appDAO.toggleWishlistStatus(id)
     }
 
+    override fun getApps(): Flow<List<App>> = appDAO.getAppsFlow().map { appInfoEntities ->
+        appInfoEntities.map { mapper.appEntityToApp(it) }
+    }
+
+    override suspend fun getShowcaseApps(appId: String): List<App> = appDAO.getApps().shuffled()
+        .filter { it.appInfoEntity.appInfoId != appId }
+        .take(12)
+        .map { mapper.appEntityToApp(it) }
+
+    override fun getAppDetailsById(appId: String): Flow<AppDetails> =
+        appDAO.getAppDetailsById(appId)
+            .map { appDetailsEntity ->
+                mapper.appDetailsEntityToAppDetails(appDetailsEntity)
+            }
+
+    override fun installApp(appId: String): Flow<Int> = flow {
+        emit(0)
+        delay(100.milliseconds)
+        emit((30..60).random())
+        delay(1.seconds)
+        emit((75..90).random())
+        delay(1.5.seconds)
+        emit(99)
+        delay(3.5.seconds)
+        appDAO.toggleInstalledStatus(appId)
+        emit(100)
+    }
+
+    override suspend fun deinstallApp(appId: String) {
+        appDAO.toggleInstalledStatus(appId)
+    }
+
     override suspend fun downloadApps(): Result<Unit, DataError> {
         val appInfoDTOsResult = safeCall { appListApi.loadAppList() }
         return when (appInfoDTOsResult) {
@@ -67,38 +99,5 @@ class AppRepositoryImpl @Inject constructor(
                 if (appDetailsDownloadResult.all { it is Result.Success }) Result.Success(Unit) else appDetailsDownloadResult.first { it is Result.Failure }
             }
         }
-    }
-
-    override fun getApps(): Flow<List<App>> = appDAO.getAppsFlow().map { appInfoEntities ->
-        appInfoEntities.map { mapper.appEntityToApp(it) }
-    }
-
-    override suspend fun getShowcaseApps(appId: String): List<App> {
-        return appDAO.getApps().shuffled().filter { it.appInfoEntity.appInfoId != appId }
-            .take(12)
-            .map { mapper.appEntityToApp(it) }
-    }
-
-    override fun getAppDetailsById(appId: String): Flow<AppDetails> =
-        appDAO.getAppDetailsById(appId)
-            .map { appDetailsEntity ->
-                mapper.appDetailsEntityToAppDetails(appDetailsEntity)
-            }
-
-    override fun installApp(appId: String): Flow<Int> = flow {
-        emit(0)
-        delay(100.milliseconds)
-        emit((30..60).random())
-        delay(1.seconds)
-        emit((75..90).random())
-        delay(1.5.seconds)
-        emit(99)
-        delay(3.5.seconds)
-        emit(100)
-        appDAO.toggleInstalledStatus(appId)
-    }
-
-    override suspend fun deinstallApp(appId: String) {
-        appDAO.toggleInstalledStatus(appId)
     }
 }

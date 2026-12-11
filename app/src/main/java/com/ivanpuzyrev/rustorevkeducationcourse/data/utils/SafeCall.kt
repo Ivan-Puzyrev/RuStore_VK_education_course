@@ -14,9 +14,9 @@ suspend fun <T> safeCall(
     throw e
 } catch (e: HttpException) {
     Result.Failure(e.code().toNetworkError())
-} catch (e: IOException) {
+} catch (_: IOException) {
     Result.Failure(Network.NO_INTERNET)
-} catch (e: Throwable) {
+} catch (_: Throwable) {
     Result.Failure(Network.UNKNOWN)
 }
 

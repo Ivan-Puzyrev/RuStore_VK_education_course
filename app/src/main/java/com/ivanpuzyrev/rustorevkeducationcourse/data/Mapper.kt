@@ -13,7 +13,6 @@ import javax.inject.Singleton
 @Singleton
 class Mapper @Inject constructor() {
 
-
     fun appDetailsDTOtoAppDetailsEntity(appDetailsDTO: AppDetailsDTO): AppDetailsEntity =
         AppDetailsEntity(
             appDetailsId = appDetailsDTO.id,
