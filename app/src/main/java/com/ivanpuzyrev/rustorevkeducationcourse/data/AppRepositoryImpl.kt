@@ -91,11 +91,11 @@ class AppRepositoryImpl @Inject constructor(
         emit((30..60).random())
         delay(1.seconds)
         emit((75..90).random())
-        delay(1.seconds)
+        delay(1.5.seconds)
         emit(99)
-        delay(1.seconds)
-        appDAO.toggleInstalledStatus(appId)
+        delay(3.5.seconds)
         emit(100)
+        appDAO.toggleInstalledStatus(appId)
     }
 
     override suspend fun deinstallApp(appId: String) {
