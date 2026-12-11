@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">RuStore VK education course</string>
-    <string name="no_way_back">Ни шагу назад</string>
     <string name="age">Возраст</string>
     <string name="size">Размер</string>
     <string name="install">Установить</string>
@@ -11,16 +10,8 @@
     <string name="showcase">Витрина</string>
     <string name="back">Назад</string>
     <string name="share_button">Поделиться</string>
-    <string name="entertainment">Развлечения</string>
-    <string name="communication">Общение</string>
-    <string name="services">Услуги</string>
-    <string name="finance">Финансы</string>
-    <string name="shopping">Покупки</string>
-    <string name="government">Государственные</string>
-    <string name="maps">Карты и навигация</string>
     <string name="collapse">Свернуть</string>
-    <string name="error">Error</string>
-    <string name="logo_clicked">Logo clicked</string>
+    <string name="error">Ошибка</string>
     <string name="mb">MB</string>
     <string name="something_went_wrong">Что-то пошло не так</string>
     <string name="retry">Попробовать снова</string>
@@ -35,6 +26,6 @@
     <string name="database_error">Ошибка базы данных</string>
     <string name="installed">установлено</string>
     <string name="Search">Поиск</string>
-    <string name="favorite">Избранное</string>
     <string name="share_app">Скачай приложение %s в RuStore</string>
+    <string name="apps_downloaded">Приложения загружены на устройство</string>
 </resources>

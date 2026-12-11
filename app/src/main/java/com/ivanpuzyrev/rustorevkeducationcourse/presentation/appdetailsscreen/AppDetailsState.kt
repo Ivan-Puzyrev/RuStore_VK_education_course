@@ -11,6 +11,11 @@ sealed interface AppDetailsState {
         val appDetails: AppDetails,
         val showCaseAppDetails: List<App>,
         val installationProgress: Int? = null,
-        val isFullscreenScreenshotMode: Int = -1
+        val isScreenshotFullscreenMode: ScreenshotFullscreenModeState = ScreenshotFullscreenModeState.NotActive
     ) : AppDetailsState
+}
+
+sealed interface ScreenshotFullscreenModeState {
+    data object NotActive: ScreenshotFullscreenModeState
+    data class Active(val initialPage: Int = 0): ScreenshotFullscreenModeState
 }

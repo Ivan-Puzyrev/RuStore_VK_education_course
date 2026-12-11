@@ -3,8 +3,8 @@ package com.ivanpuzyrev.rustorevkeducationcourse.data
 import com.ivanpuzyrev.rustorevkeducationcourse.data.api.AppListApi
 import com.ivanpuzyrev.rustorevkeducationcourse.data.db.AppDAO
 import com.ivanpuzyrev.rustorevkeducationcourse.data.utils.safeCall
-import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppDetails
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.App
+import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppDetails
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppRepository
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.DataError
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.Result
@@ -14,7 +14,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject

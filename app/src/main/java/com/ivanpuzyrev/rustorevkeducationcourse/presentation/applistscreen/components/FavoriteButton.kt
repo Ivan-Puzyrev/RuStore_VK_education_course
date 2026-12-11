@@ -1,6 +1,5 @@
-package com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen
+package com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -22,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.launch
 
 @Composable
@@ -32,12 +32,9 @@ fun FavoriteButton(
 ) {
     val scale = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
-    val tint by animateColorAsState(
-        targetValue = if (isFavorite) Color.Red else MaterialTheme.colorScheme.onPrimary,
-        label = "favoriteTint",
-    )
 
     IconToggleButton(
+        modifier = modifier,
         checked = isFavorite,
         onCheckedChange = { checked ->
             onFavoriteChange(checked)
@@ -49,29 +46,29 @@ fun FavoriteButton(
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioHighBouncy,
                             stiffness = Spring.StiffnessMedium,
-                        ),
+                        )
                     )
-                } else {
-                    scale.animateTo(1f)
                 }
             }
-        },
-        modifier = modifier,
+        }
     ) {
         Icon(
             imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
             contentDescription = "Избранное",
-            tint = tint,
-            modifier = Modifier.graphicsLayer {
-                scaleX = scale.value
-                scaleY = scale.value
-            }.fillMaxSize(),
+            tint = if (isFavorite) Color.Red else MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier
+                .graphicsLayer {
+                    scaleX = scale.value
+                    scaleY = scale.value
+                }
+                .fillMaxSize()
         )
     }
 }
 
+@Preview
 @Composable
-fun FavoriteButtonSample() {
+fun FavoriteButtonPreview() {
     var isFavorite by rememberSaveable { mutableStateOf(false) }
 
     FavoriteButton(

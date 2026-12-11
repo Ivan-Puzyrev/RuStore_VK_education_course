@@ -36,10 +36,13 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ivanpuzyrev.rustorevkeducationcourse.R
+import com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen.components.AppCard
+import com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen.components.AppListSearchField
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListToolBar
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.ErrorMessage
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.utils.toUIText
@@ -74,63 +77,75 @@ fun AppListScreen(
                             IconButton(
                                 onClick = { viewModel.toggleWishListMode() }
                             ) {
-                                    Icon(
-                                        modifier = Modifier.size(30.dp),
-                                        imageVector = if (state.isWishlistMode) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                        contentDescription = stringResource(R.string.share_button),
-                                        tint = MaterialTheme.colorScheme.onPrimary
-                                    )
+                                Icon(
+                                    modifier = Modifier.size(30.dp),
+                                    imageVector = if (state.isWishlistMode) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    contentDescription = stringResource(R.string.share_button),
+                                    tint = MaterialTheme.colorScheme.onPrimary
+                                )
                             }
                             IconButton(
                                 onClick = { viewModel.sortApps() }
                             ) {
-                                    Icon(
-                                        modifier = Modifier.size(30.dp),
-                                        imageVector = ImageVector.vectorResource(R.drawable.sort_alphabetical_variant),
-                                        contentDescription = "Сортировать",
-                                        tint = MaterialTheme.colorScheme.onPrimary
-                                    )
+                                Icon(
+                                    modifier = Modifier.size(30.dp),
+                                    imageVector = ImageVector.vectorResource(R.drawable.sort_alphabetical_variant),
+                                    contentDescription = "Сортировать",
+                                    tint = MaterialTheme.colorScheme.onPrimary
+                                )
                             }
                         }
                     }
                 },
                 title = {
                     if (state is AppListState.Content)
-                    SimpleSearchField(modifier = Modifier.fillMaxWidth()) {
-                        viewModel.search(it)
-                    }
+                        AppListSearchField(modifier = Modifier.fillMaxWidth()) {
+                            viewModel.search(it)
+                        }
                 },
                 scrollBehavior = scrollBehavior
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) { Snackbar(snackbarData = it, containerColor = MaterialTheme.colorScheme.secondary) } }
+        snackbarHost = {
+            SnackbarHost(snackbarHostState) {
+                Snackbar(
+                    snackbarData = it,
+                    containerColor = MaterialTheme.colorScheme.secondary
+                )
+            }
+        }
     ) { innerPadding ->
 
         when (val state = state) {
             is AppListState.Content -> {
-                    LazyColumn(
-                        modifier = modifier
-                            .fillMaxSize()
-                            .padding(innerPadding),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        contentPadding = PaddingValues(16.dp)
-                    ) {
-                        item {
-                            if (state.apps.isEmpty()) {
-                                Text(modifier = Modifier
+                LazyColumn(
+                    modifier = modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(16.dp)
+                ) {
+                    item {
+                        if (state.apps.isEmpty()) {
+                            Text(
+                                modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(16.dp), text = "Ничего не найдено", textAlign = TextAlign.Center)
-                            }
-                        }
-                        items(items = state.apps, key = { it.iconUrl }) {
-                            AppCard(
-                                modifier = Modifier.animateItem(),
-                                sharedTransitionScope = sharedTransitionScope,
-                                animatedVisibilityScope = animatedVisibilityScope,
-                                app = it,
-                                onCardTap = onCardTap)
+                                    .padding(16.dp),
+                                text = "Ничего не найдено",
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
+                    items(items = state.apps, key = { it.iconUrl }) {
+                        AppCard(
+                            modifier = Modifier.animateItem(),
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedVisibilityScope = animatedVisibilityScope,
+                            app = it,
+                            onCardTap = onCardTap
+                        )
+                    }
+                }
             }
 
             AppListState.Loading -> {
@@ -144,6 +159,7 @@ fun AppListScreen(
                     viewModel.loadApps()
                 }
             }
+
             AppListState.Initial -> {}
         }
 
@@ -153,33 +169,23 @@ fun AppListScreen(
 
 @Composable
 private fun ObserveEvents(
-    events: Flow<AppListEvent>,
+    events: Flow<AppListEvents>,
     snackbarHostState: SnackbarHostState,
 ) {
-    val error = stringResource(R.string.error)
-    val logoClicked = stringResource(R.string.logo_clicked)
+    val errorMessage = stringResource(R.string.error)
+    val appsDownloaded = stringResource(R.string.apps_downloaded)
 
     LaunchedEffect(Unit) {
         events.collectLatest { event ->
             when (event) {
-                AppListEvent.Error -> {
-                    snackbarHostState.showSnackbar(error)
+                AppListEvents.Error -> {
+                    snackbarHostState.showSnackbar(errorMessage)
                 }
 
-                AppListEvent.LogoClicked -> {
-                    snackbarHostState.showSnackbar(logoClicked)
-                }
-
-                is AppListEvent.Message -> {
-                    snackbarHostState.showSnackbar(event.message)
+                AppListEvents.AppsDownloaded -> {
+                    snackbarHostState.showSnackbar(appsDownloaded)
                 }
             }
         }
     }
 }
-
-//@Preview(showBackground = true)
-//@Composable
-//private fun AppListScreenPreview() {
-//    AppListScreen(onCardTap = {}, onBackTap = {})
-//}

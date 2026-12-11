@@ -1,10 +1,10 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppRepository
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.DataError
+import com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen.AppListEvents
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -53,8 +53,7 @@ class AppDetailsViewModel @AssistedInject constructor(
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
-                Log.d("Error", e.toString())
+            } catch (_: Exception) {
                 _state.update { AppDetailsState.Error(DataError.DataBase) }
             }
         }
@@ -73,6 +72,7 @@ class AppDetailsViewModel @AssistedInject constructor(
             installJob = viewModelScope.launch {
                 appRepository.installApp(appId).collect { progress ->
                     _state.update {
+                        if (progress == 100) _events.send(AppDetailsEvents.Installed(currentState.appDetails.title))
                         (it as AppDetailsState.Content).copy(installationProgress = if (progress == 100) null else progress)
                     }
                 }
@@ -81,11 +81,11 @@ class AppDetailsViewModel @AssistedInject constructor(
     }
 
     fun closeFullscreenScreenshotMode() {
-        _state.update { (it as AppDetailsState.Content).copy(isFullscreenScreenshotMode = -1) }
+        _state.update { (it as AppDetailsState.Content).copy(isScreenshotFullscreenMode = ScreenshotFullscreenModeState.NotActive) }
     }
 
     fun openFullscreenScreenshotMode(initialPage: Int) {
-        _state.update { (it as AppDetailsState.Content).copy(isFullscreenScreenshotMode = initialPage) }
+        _state.update { (it as AppDetailsState.Content).copy(isScreenshotFullscreenMode = ScreenshotFullscreenModeState.Active(initialPage)) }
     }
 
     fun shareApp(appName: String) {

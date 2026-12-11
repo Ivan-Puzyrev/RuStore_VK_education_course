@@ -1,6 +1,5 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.data.db
 
-import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 

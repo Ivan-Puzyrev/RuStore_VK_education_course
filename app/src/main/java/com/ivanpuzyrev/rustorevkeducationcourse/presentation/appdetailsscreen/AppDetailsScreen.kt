@@ -1,6 +1,5 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen
 
-import android.R.attr.text
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -22,8 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -44,9 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -58,15 +53,14 @@ import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.co
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.AppSpec
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.Developer
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.FullscreenScreenshots
-import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.HorizontalUncontainedCarouselSample
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.InstallationProgress
+import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.Screenshots
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.Showcase
-import com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen.FavoriteButton
+import com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen.components.FavoriteButton
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListImage
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListToolBar
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.ErrorMessage
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.utils.toUIText
-import dagger.hilt.android.internal.managers.FragmentComponentManager.findActivity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 
@@ -79,7 +73,6 @@ fun AppDetailsScreen(
     onBackTap: () -> Unit,
     onAppTap: (String) -> Unit
 ) {
-
     val viewModel = hiltViewModel<AppDetailsViewModel, AppDetailsViewModel.Factory>(
         creationCallback = { factory -> factory.create(appId) }
     )
@@ -137,23 +130,23 @@ fun AppDetailsScreen(
         }
     ) { innerPadding ->
 
-
         when (val state = state) {
             is AppDetailsState.Content -> {
 
-                BackHandler(enabled = state.isFullscreenScreenshotMode != -1) {
+                BackHandler(enabled = state.isScreenshotFullscreenMode != ScreenshotFullscreenModeState.NotActive) {
                     viewModel.closeFullscreenScreenshotMode()
                 }
 
-                if (state.isFullscreenScreenshotMode != -1) {
+                if (state.isScreenshotFullscreenMode is ScreenshotFullscreenModeState.Active) {
                     FullscreenScreenshots(
                         modifier = Modifier.zIndex(1f),
                         screenshotsUrls = state.appDetails.screenshotsUrls,
-                        initialPage = state.isFullscreenScreenshotMode
+                        initialPage = state.isScreenshotFullscreenMode.initialPage
                     ) {
                         viewModel.closeFullscreenScreenshotMode()
                     }
                 }
+
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -254,15 +247,11 @@ fun AppDetailsScreen(
                         }
                     }
 
-                    HorizontalUncontainedCarouselSample(
+                    Screenshots(
                         modifier = Modifier.requiredWidth(LocalWindowInfo.current.containerDpSize.width),
                         screenshotsUrls = state.appDetails.screenshotsUrls,
                         onScreenshotClick = { viewModel.openFullscreenScreenshotMode(it) }
                     )
-//                    Screenshots(
-//                        screenshotsUrls = state.appDetails.screenshotsUrls,
-//                        onScreenshotClick = { viewModel.openFullscreenScreenshotMode(it) }
-//                    )
                     with(sharedTransitionScope) {
                         Column(
                             modifier = Modifier
@@ -327,13 +316,3 @@ private fun ObserveEvents(
         }
     }
 }
-
-//@Preview(showBackground = true)
-//@Composable
-//private fun AppDetailsScreenPreview() {
-//    AppDetailsScreen(
-//        appId = "fa2e31b8-1234-4cf7-9914-108a170a1b01",
-//        onBackTap = {},
-//        onAppTap = {}
-//    )
-//}
