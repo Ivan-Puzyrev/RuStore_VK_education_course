@@ -81,7 +81,6 @@ fun AppDetailsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-
     ObserveEvents(viewModel.events, snackbarHostState)
 
     Scaffold(
@@ -164,7 +163,7 @@ fun AppDetailsScreen(
                         with(sharedTransitionScope) {
                             Box(
                                 modifier = Modifier
-                                    .sharedBounds(
+                                    .sharedElement(
                                         sharedContentState = rememberSharedContentState(key = "image-${appId}"),
                                         animatedVisibilityScope = animatedVisibilityScope
                                     )
