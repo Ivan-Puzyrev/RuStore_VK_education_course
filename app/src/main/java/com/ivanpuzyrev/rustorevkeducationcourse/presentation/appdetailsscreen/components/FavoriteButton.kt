@@ -1,4 +1,4 @@
-package com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen.components
+package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
