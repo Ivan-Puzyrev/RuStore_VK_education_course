@@ -1,5 +1,6 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,7 @@ fun AppDescription(modifier: Modifier = Modifier, description: String) {
             style = MaterialTheme.typography.headlineMedium
         )
         Text(
+            modifier = Modifier.animateContentSize(),
             text = description,
             textAlign = TextAlign.Justify,
             style = MaterialTheme.typography.bodyMedium.copy(
