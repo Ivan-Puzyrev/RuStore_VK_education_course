@@ -106,11 +106,17 @@ fun AppListScreen(
             )
         },
         snackbarHost = {
-            SnackbarHost(snackbarHostState) {
+            SnackbarHost(snackbarHostState) { data ->
                 Snackbar(
-                    snackbarData = it,
-                    containerColor = MaterialTheme.colorScheme.secondary
-                )
+                    modifier = Modifier.padding(16.dp),
+                    containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f)
+                ) {
+                    Text(
+                        text = data.visuals.message,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
     ) { innerPadding ->

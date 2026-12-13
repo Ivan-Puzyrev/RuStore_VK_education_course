@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -120,11 +121,17 @@ fun AppDetailsScreen(
             )
         },
         snackbarHost = {
-            SnackbarHost(snackbarHostState) {
+            SnackbarHost(snackbarHostState) { data ->
                 Snackbar(
-                    snackbarData = it,
-                    containerColor = MaterialTheme.colorScheme.secondary
-                )
+                    modifier = Modifier.padding(16.dp),
+                    containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f),
+                ) {
+                    Text(
+                        text = data.visuals.message,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
     ) { innerPadding ->

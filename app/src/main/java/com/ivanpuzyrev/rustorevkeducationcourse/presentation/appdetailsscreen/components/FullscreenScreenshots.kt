@@ -115,7 +115,7 @@ fun FullscreenScreenshots(
                             MaterialTheme.colorScheme.onPrimary.copy()
                         else
                             MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
-                        contentDescription = stringResource(R.string.show_previous_screnshot)
+                        contentDescription = stringResource(R.string.show_previous_screenshot)
                     )
                 }
 
