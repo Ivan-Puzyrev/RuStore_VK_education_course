@@ -90,7 +90,7 @@ fun AppListScreen(
                                 Icon(
                                     modifier = Modifier.size(30.dp),
                                     imageVector = ImageVector.vectorResource(R.drawable.sort_alphabetical_variant),
-                                    contentDescription = "Сортировать",
+                                    contentDescription = stringResource(R.string.sort),
                                     tint = MaterialTheme.colorScheme.onPrimary
                                 )
                             }
@@ -131,7 +131,7 @@ fun AppListScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(16.dp),
-                                text = "Ничего не найдено",
+                                text = stringResource(R.string.empty_result),
                                 textAlign = TextAlign.Center
                             )
                         }

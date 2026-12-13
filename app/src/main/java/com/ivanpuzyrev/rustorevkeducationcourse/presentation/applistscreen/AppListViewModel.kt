@@ -24,7 +24,7 @@ class AppListViewModel @Inject constructor(val appRepository: AppRepository) : V
     private val _state = MutableStateFlow<AppListState>(AppListState.Initial)
     val state = _state.asStateFlow()
 
-    private val isWihListModeFlow = MutableStateFlow(false)
+    private val isWishListModeFlow = MutableStateFlow(false)
     private val searchQueryFlow = MutableStateFlow("")
     private val sortingFlow = MutableStateFlow(SortingStatus.NOT_SORTED)
 
@@ -49,7 +49,7 @@ class AppListViewModel @Inject constructor(val appRepository: AppRepository) : V
                 }
             }
             combine(
-                isWihListModeFlow,
+                isWishListModeFlow,
                 appsFlow,
                 searchQueryFlow,
                 sortingFlow
@@ -81,7 +81,7 @@ class AppListViewModel @Inject constructor(val appRepository: AppRepository) : V
     }
 
     fun toggleWishListMode() {
-        isWihListModeFlow.update { !it }
+        isWishListModeFlow.update { !it }
     }
 
     fun search(query: String) {

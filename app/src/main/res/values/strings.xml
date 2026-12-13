@@ -28,4 +28,6 @@
     <string name="Search">Поиск</string>
     <string name="share_app">Скачай приложение %s в RuStore</string>
     <string name="apps_downloaded">Приложения загружены на устройство</string>
+    <string name="empty_result">Ничего не найдено</string>
+    <string name="sort">Сортировать</string>
 </resources>
