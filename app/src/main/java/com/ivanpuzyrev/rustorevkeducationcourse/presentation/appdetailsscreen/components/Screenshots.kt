@@ -13,6 +13,7 @@ import androidx.compose.material3.carousel.HorizontalUncontainedCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -43,8 +44,9 @@ fun Screenshots(
                     .aspectRatio(1f)
                     .maskClip(MaterialTheme.shapes.extraLarge)
                     .clickable { onScreenshotClick(screenshotsUrls.indexOf(item)) },
-                item,
-                null
+                model = item,
+                contentScale = ContentScale.Crop,
+                contentDescription = null
             )
         }
     }

@@ -64,7 +64,7 @@ fun AppListToolBarPreview() {
     RuStoreVKEducationCourseTheme {
         AppListToolBar(
             title = { Text("Title") },
-            actions = { Icon(Icons.Filled.Favorite, contentDescription = "Favorite", tint = MaterialTheme.colorScheme.onSurface) }
+            actions = { Icon(Icons.Filled.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface) }
         )
     }
 }

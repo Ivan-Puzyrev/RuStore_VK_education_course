@@ -1,30 +1,43 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
+import com.ivanpuzyrev.rustorevkeducationcourse.R
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListImage
+import kotlinx.coroutines.launch
 
 @Composable
 fun FullscreenScreenshots(
@@ -33,62 +46,146 @@ fun FullscreenScreenshots(
     initialPage: Int,
     onCloseClick: () -> Unit
 ) {
-    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { screenshotsUrls.size })
 
-    Box(modifier = modifier
-        .fillMaxSize()
-        .clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-            onClick = {}
-        )
-        .background(Color.Black.copy(0.85f))) {
-        Box(
-            modifier = Modifier
-                .zIndex(1f)
-                .align(Alignment.TopStart)
-                .padding(top = 40.dp, start = 20.dp)
-                .clickable(onClick = onCloseClick),
-            contentAlignment = Alignment.Center
+    val pagerState =
+        rememberPagerState(initialPage = initialPage, pageCount = { screenshotsUrls.size })
+    val coroutineScope = rememberCoroutineScope()
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {}
+            )
+            .background(Color.Black.copy(0.90f))
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                modifier = Modifier.size(30.dp),
-                imageVector = Icons.Filled.Close,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                contentDescription = "Close Screenshots"
+            IconButton(
+                modifier = Modifier.size(60.dp),
+                onClick = onCloseClick
+            ) {
+                Icon(
+                    modifier = Modifier.size(30.dp),
+                    imageVector = Icons.Filled.Close,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    contentDescription = stringResource(R.string.close_screenshots)
+                )
+            }
+            PageIndicator(
+                modifier = Modifier.weight(1f),
+                currentPage = pagerState.currentPage,
+                numberOfPages = screenshotsUrls.size
             )
+            Spacer(modifier = Modifier.width(60.dp))
         }
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(
+                    modifier = Modifier
+                        .width(40.dp)
+                        .fillMaxHeight(),
+                    onClick = {
+                        coroutineScope.launch {
+                            pagerState.scrollToPage(pagerState.currentPage - 1)
+                        }
+                    },
+                    enabled = pagerState.currentPage != 0
+                ) {
+                    Icon(
+                        modifier = Modifier.fillMaxSize(),
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        tint = if (pagerState.currentPage != 0)
+                            MaterialTheme.colorScheme.onPrimary.copy()
+                        else
+                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
+                        contentDescription = stringResource(R.string.show_previous_screnshot)
+                    )
+                }
 
-        HorizontalPager(
-            modifier = Modifier.align(Alignment.Center),
-            state = pagerState
-        ) { pageNumber ->
-            AppListImage(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp)
-                    .clip(RoundedCornerShape(16.dp)),
-                screenshotsUrls[pageNumber],
-                "Скриншот ${pageNumber + 1}"
-            )
+                HorizontalPager(
+                    modifier = Modifier.weight(1f),
+                    state = pagerState,
+                ) { pageNumber ->
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        AppListImage(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .align(Alignment.Center)
+                                .padding(horizontal = 8.dp),
+                            model = screenshotsUrls[pageNumber],
+                            contentDescription = stringResource(R.string.screenshotCountTemplate).format(pageNumber + 1)
+                        )
+                    }
+                }
+
+                IconButton(
+                    modifier = Modifier
+                        .width(40.dp)
+                        .fillMaxHeight(),
+                    onClick = {
+                        coroutineScope.launch {
+                            pagerState.scrollToPage(pagerState.currentPage + 1)
+                        }
+                    },
+                    enabled = pagerState.currentPage != screenshotsUrls.lastIndex,
+                ) {
+                    Icon(
+                        modifier = Modifier.fillMaxSize(),
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        tint = if (pagerState.currentPage != screenshotsUrls.lastIndex)
+                            MaterialTheme.colorScheme.onPrimary.copy()
+                        else
+                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f),
+                        contentDescription = stringResource(R.string.show_next_screenshot)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(120.dp))
+        }
+    }
+
+}
+
+@Composable
+fun PageIndicator(modifier: Modifier = Modifier, currentPage: Int, numberOfPages: Int) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(
+            16.dp,
+            alignment = Alignment.CenterHorizontally
+        ),
+    ) {
+        val color = MaterialTheme.colorScheme.onPrimary
+        repeat(currentPage) {
+            Canvas(modifier = Modifier.size(10.dp)) {
+                drawCircle(color.copy(alpha = 0.3f))
+            }
+        }
+        Canvas(modifier = Modifier.size(10.dp)) {
+            drawCircle(color)
+        }
+        repeat(numberOfPages - currentPage - 1) {
+            Canvas(modifier = Modifier.size(10.dp)) {
+                drawCircle(color.copy(alpha = 0.3f))
+            }
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview
 @Composable
-fun FullscreenScreenshotsPreview() {
-    val screenshots = listOf(
-        "https://static.rustore.ru/imgproxy/ZCsMXpX_Bp3gIRjnrtPm15UZtsDaEoPlM_o17_9sCvo/preset:web_scr_prt_384/plain/https://static.rustore.ru/2026/4/15/39/apk/2027823295/content/SCREENSHOT/0cff6242-3ca9-4591-b6e7-42fbd31b4b2c.jpg@webp",
-        "https://static.rustore.ru/imgproxy/cGHqGrlUXmRaql71aP4Dluu9cC5ftyFai2jy7bHJUQo/preset:web_scr_prt_384/plain/https://static.rustore.ru/2026/4/15/5e/apk/2027823295/content/SCREENSHOT/508b971e-1220-4592-ae1f-a3f31f03dfd7.png@webp",
-        "https://static.rustore.ru/imgproxy/X0KjzkehfR5slDEnBiqJiGsE1euR_5HkssZCHwV1Rs4/preset:web_scr_prt_384/plain/https://static.rustore.ru/2026/7/2/f1/apk/2027823295/content/SCREENSHOT/8398b9a4-872c-4880-9b3d-fb885c31551f.png@webp",
-        "https://static.rustore.ru/imgproxy/oiqHAEiezmNxr18vBWl_pLHKItgtmgdkItUBX9mt5yM/preset:web_scr_prt_384/plain/https://static.rustore.ru/2026/4/15/7c/apk/2027823295/content/SCREENSHOT/6ce5fc10-745a-4363-b693-6f05803e2b91.png@webp",
-        "https://static.rustore.ru/imgproxy/_gPBXyXbUmImpa6kuucTGiEO2FQCPTfPHgm-gzD0sHg/preset:web_scr_prt_384/plain/https://static.rustore.ru/2026/7/13/aa/apk/2027823295/content/SCREENSHOT/e2576fd7-b475-4209-8b67-d0651c05f016.png@webp",
-        "https://static.rustore.ru/imgproxy/s07-iEDuleCwnodV98yOZ1Nu-Hr1GgLGl_TVRtQkPzk/preset:web_scr_prt_384/plain/https://static.rustore.ru/2026/4/15/f7/apk/2027823295/content/SCREENSHOT/576f9603-1e46-42c8-9846-1b46e740d5a2.png@webp"
-    )
-    FullscreenScreenshots(
-        screenshotsUrls = screenshots,
-        initialPage = 0,
-        onCloseClick = {}
-    )
+fun PageIndicatorPreview() {
+    PageIndicator(currentPage = 0, numberOfPages = 5)
 }

@@ -10,11 +10,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 
 @Composable
-fun AppListImage(modifier: Modifier, model: String, contentDescription: String?) {
+fun AppListImage(modifier: Modifier, model: String, contentScale: ContentScale = ContentScale.Fit, contentDescription: String?) {
     SubcomposeAsyncImage(
         modifier = modifier,
         model = model,
@@ -32,6 +33,7 @@ fun AppListImage(modifier: Modifier, model: String, contentDescription: String?)
                     contentDescription = null
                 )
             }
-        }
+        },
+        contentScale = contentScale
     )
 }

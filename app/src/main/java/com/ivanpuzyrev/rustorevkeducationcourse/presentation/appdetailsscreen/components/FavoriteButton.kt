@@ -21,7 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.ivanpuzyrev.rustorevkeducationcourse.R
 import kotlinx.coroutines.launch
 
 @Composable
@@ -54,7 +56,7 @@ fun FavoriteButton(
     ) {
         Icon(
             imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            contentDescription = "Избранное",
+            contentDescription = stringResource(R.string.favorite),
             tint = if (isFavorite) Color.Red else MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
                 .graphicsLayer {
