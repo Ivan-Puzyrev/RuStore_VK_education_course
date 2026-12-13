@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RuStore VK education course</string>
+    <string name="age">Age</string>
+    <string name="size">Size</string>
+    <string name="install">Install</string>
+    <string name="screenshots">Screenshots</string>
+    <string name="app_description">Description</string>
+    <string name="read_more">Read More</string>
+    <string name="developer">Developer</string>
+    <string name="showcase">Showcase</string>
+    <string name="back">Back</string>
+    <string name="share_button">Share</string>
+    <string name="collapse">Collapse</string>
+    <string name="error">Error</string>
+    <string name="mb">MB</string>
+    <string name="something_went_wrong">Something Went Wrong</string>
+    <string name="retry">Retry</string>
+    <string name="request_timeout">Request timeout</string>
+    <string name="unauthorized">Unauthorized</string>
+    <string name="too_many_requests">Too many requests</string>
+    <string name="no_internet">Check Interenet Conection</string>
+    <string name="server_error">Server Error</string>
+    <string name="not_found">App Not Found</string>
+    <string name="cancel_installation">Cancel Installation</string>
+    <string name="delete">Uninstall</string>
+    <string name="database_error">Database error</string>
+    <string name="installed">Installed</string>
+    <string name="Search">Search</string>
+    <string name="share_app">Download %s app in RuStore</string>
+    <string name="apps_downloaded">Apps Downloaded</string>
+    <string name="empty_result">No results</string>
+    <string name="sort">Sort</string>
+    <string name="show_previous_screenshot">Show the previous screenshot</string>
+    <string name="show_next_screenshot">Show the next screenshot</string>
+    <string name="screenshotCountTemplate">Screenshot %s</string>
+    <string name="close_screenshots">Close screenshots</string>
+    <string name="clear">Clear</string>
+    <string name="favorite">Favourite</string>
+</resources>

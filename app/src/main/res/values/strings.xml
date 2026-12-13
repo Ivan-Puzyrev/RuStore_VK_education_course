@@ -30,7 +30,7 @@
     <string name="apps_downloaded">Приложения загружены на устройство</string>
     <string name="empty_result">Ничего не найдено</string>
     <string name="sort">Сортировать</string>
-    <string name="show_previous_screnshot">Показать предыдущий скриншот</string>
+    <string name="show_previous_screenshot">Показать предыдущий скриншот</string>
     <string name="show_next_screenshot">Показать следующий скриншот</string>
     <string name="screenshotCountTemplate">Скриншот %s</string>
     <string name="close_screenshots">Закрыть скриншоты</string>
