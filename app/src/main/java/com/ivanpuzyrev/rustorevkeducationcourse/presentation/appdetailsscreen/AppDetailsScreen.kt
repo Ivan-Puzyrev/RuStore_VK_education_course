@@ -56,7 +56,7 @@ import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.co
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.InstallationProgress
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.Screenshots
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.Showcase
-import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.FavoriteButton
+import com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen.components.FavoriteIcon
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListImage
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListToolBar
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.ErrorMessage
@@ -96,7 +96,7 @@ fun AppDetailsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            FavoriteButton(
+                            FavoriteIcon(
                                 modifier = Modifier.size(30.dp),
                                 isFavorite = state.appDetails.isInWishlist,
                                 onFavoriteChange = { viewModel.toggleWishlistStatus() }

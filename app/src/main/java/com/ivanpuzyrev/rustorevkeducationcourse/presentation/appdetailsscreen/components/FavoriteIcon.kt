@@ -27,7 +27,7 @@ import com.ivanpuzyrev.rustorevkeducationcourse.R
 import kotlinx.coroutines.launch
 
 @Composable
-fun FavoriteButton(
+fun FavoriteIcon(
     isFavorite: Boolean,
     onFavoriteChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -70,10 +70,10 @@ fun FavoriteButton(
 
 @Preview
 @Composable
-fun FavoriteButtonPreview() {
+fun FavoriteIconPreview() {
     var isFavorite by rememberSaveable { mutableStateOf(false) }
 
-    FavoriteButton(
+    FavoriteIcon(
         isFavorite = isFavorite,
         onFavoriteChange = { isFavorite = it },
     )
