@@ -6,12 +6,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.ivanpuzyrev.rustorevkeducationcourse.R
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListImage
 import kotlinx.coroutines.launch
@@ -56,110 +59,113 @@ fun FullscreenScreenshots(
         rememberPagerState(initialPage = initialPage, pageCount = { screenshotsUrls.size })
     val coroutineScope = rememberCoroutineScope()
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = {}
-            )
-            .background(Color.Black.copy(0.90f))
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(
-                modifier = Modifier.size(60.dp),
-                onClick = onCloseClick
-            ) {
-                Icon(
-                    modifier = Modifier.size(30.dp),
-                    imageVector = Icons.Filled.Close,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    contentDescription = stringResource(R.string.close_screenshots)
-                )
-            }
-            PageIndicator(
-                modifier = Modifier.weight(1f),
-                currentPage = pagerState.currentPage,
-                numberOfPages = screenshotsUrls.size
-            )
-            Spacer(modifier = Modifier.width(60.dp))
-        }
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(0.87f))
+        .clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            onClick = {}
+        ).zIndex(1f)) {
         Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = modifier
+                .fillMaxSize()
+                .displayCutoutPadding()
+                .statusBarsPadding()
+
         ) {
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(
-                    modifier = Modifier
-                        .width(40.dp)
-                        .fillMaxHeight(),
-                    onClick = {
-                        coroutineScope.launch {
-                            pagerState.scrollToPage(pagerState.currentPage - 1)
-                        }
-                    },
-                    enabled = pagerState.currentPage != 0
+                    modifier = Modifier.size(60.dp),
+                    onClick = onCloseClick
                 ) {
                     Icon(
-                        modifier = Modifier.fillMaxSize(),
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                        tint = if (pagerState.currentPage != 0)
-                            MaterialTheme.colorScheme.onPrimary.copy()
-                        else
-                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
-                        contentDescription = stringResource(R.string.show_previous_screenshot)
+                        modifier = Modifier.size(30.dp),
+                        imageVector = Icons.Filled.Close,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        contentDescription = stringResource(R.string.close_screenshots)
                     )
                 }
-
-                HorizontalPager(
+                PageIndicator(
                     modifier = Modifier.weight(1f),
-                    state = pagerState,
-                ) { pageNumber ->
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        AppListImage(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .align(Alignment.Center)
-                                .padding(horizontal = 8.dp),
-                            model = screenshotsUrls[pageNumber],
-                            contentDescription = stringResource(R.string.screenshotCountTemplate).format(
-                                pageNumber + 1
+                    currentPage = pagerState.currentPage,
+                    numberOfPages = screenshotsUrls.size
+                )
+                Spacer(modifier = Modifier.width(60.dp))
+            }
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        modifier = Modifier
+                            .width(40.dp)
+                            .fillMaxHeight(),
+                        onClick = {
+                            coroutineScope.launch {
+                                pagerState.scrollToPage(pagerState.currentPage - 1)
+                            }
+                        },
+                        enabled = pagerState.currentPage != 0
+                    ) {
+                        Icon(
+                            modifier = Modifier.fillMaxSize(),
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            tint = if (pagerState.currentPage != 0)
+                                MaterialTheme.colorScheme.onPrimary.copy()
+                            else
+                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
+                            contentDescription = stringResource(R.string.show_previous_screenshot)
+                        )
+                    }
+
+                    HorizontalPager(
+                        modifier = Modifier.weight(1f),
+                        state = pagerState,
+                    ) { pageNumber ->
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            AppListImage(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .align(Alignment.Center)
+                                    .padding(horizontal = 8.dp),
+                                model = screenshotsUrls[pageNumber],
+                                contentDescription = stringResource(R.string.screenshotCountTemplate).format(
+                                    pageNumber + 1
+                                )
                             )
+                        }
+                    }
+
+                    IconButton(
+                        modifier = Modifier
+                            .width(40.dp)
+                            .fillMaxHeight(),
+                        onClick = {
+                            coroutineScope.launch {
+                                pagerState.scrollToPage(pagerState.currentPage + 1)
+                            }
+                        },
+                        enabled = pagerState.currentPage != screenshotsUrls.lastIndex,
+                    ) {
+                        Icon(
+                            modifier = Modifier.fillMaxSize(),
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            tint = if (pagerState.currentPage != screenshotsUrls.lastIndex)
+                                MaterialTheme.colorScheme.onPrimary.copy()
+                            else
+                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f),
+                            contentDescription = stringResource(R.string.show_next_screenshot)
                         )
                     }
                 }
-
-                IconButton(
-                    modifier = Modifier
-                        .width(40.dp)
-                        .fillMaxHeight(),
-                    onClick = {
-                        coroutineScope.launch {
-                            pagerState.scrollToPage(pagerState.currentPage + 1)
-                        }
-                    },
-                    enabled = pagerState.currentPage != screenshotsUrls.lastIndex,
-                ) {
-                    Icon(
-                        modifier = Modifier.fillMaxSize(),
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        tint = if (pagerState.currentPage != screenshotsUrls.lastIndex)
-                            MaterialTheme.colorScheme.onPrimary.copy()
-                        else
-                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f),
-                        contentDescription = stringResource(R.string.show_next_screenshot)
-                    )
-                }
+                Spacer(modifier = Modifier.height(60.dp))
             }
-            Spacer(modifier = Modifier.height(60.dp))
         }
     }
 

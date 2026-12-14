@@ -145,7 +145,6 @@ fun AppDetailsScreen(
 
                 if (state.isScreenshotFullscreenMode is ScreenshotFullscreenModeState.Active) {
                     FullscreenScreenshots(
-                        modifier = Modifier.zIndex(1f),
                         screenshotsUrls = state.appDetails.screenshotsUrls,
                         initialPage = state.isScreenshotFullscreenMode.initialPage
                     ) {
