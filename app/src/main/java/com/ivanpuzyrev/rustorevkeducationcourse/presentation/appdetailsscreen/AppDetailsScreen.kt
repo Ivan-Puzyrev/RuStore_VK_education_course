@@ -1,6 +1,7 @@
 package com.ivanpuzyrev.rustorevkeducationcourse.presentation.appdetailsscreen
 
 import android.content.Intent
+import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -42,9 +43,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -81,6 +84,7 @@ fun AppDetailsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
 
     ObserveEvents(viewModel.events, snackbarHostState)
 
@@ -156,75 +160,102 @@ fun AppDetailsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
-                        .padding(PaddingValues(12.dp, 0.dp, 12.dp, 12.dp))
+                        .padding(PaddingValues(horizontal = 12.dp))
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Spacer(Modifier.height(1.dp))
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        with(sharedTransitionScope) {
-                            Box(
-                                modifier = Modifier
-                                    .sharedElement(
-                                        sharedContentState = rememberSharedContentState(key = "image-${appId}"),
-                                        animatedVisibilityScope = animatedVisibilityScope
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            with(sharedTransitionScope) {
+                                Box(
+                                    modifier = Modifier
+                                        .sharedElement(
+                                            sharedContentState = rememberSharedContentState(key = "image-${appId}"),
+                                            animatedVisibilityScope = animatedVisibilityScope
+                                        )
+                                        .size(125.dp)
+                                        .clip(RoundedCornerShape(16.dp))
+                                ) {
+                                    AppListImage(
+                                        modifier = Modifier.fillMaxSize(),
+                                        model = state.appDetails.iconUrl,
+                                        contentDescription = state.appDetails.title
                                     )
-                                    .size(125.dp)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    state.installationProgress?.let {
+                                        InstallationProgress(progress = it)
+                                    }
+                                }
+                            }
+
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                AppListImage(
-                                    modifier = Modifier.fillMaxSize(),
-                                    model = state.appDetails.iconUrl,
-                                    contentDescription = state.appDetails.title
+                                with(sharedTransitionScope) {
+                                    Text(
+                                        modifier = Modifier.sharedBounds(
+                                            sharedContentState = rememberSharedContentState(key = "category-${appId}"),
+                                            animatedVisibilityScope = animatedVisibilityScope
+                                        ),
+                                        text = state.appDetails.category,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                    Text(
+                                        modifier = Modifier.sharedBounds(
+                                            sharedContentState = rememberSharedContentState(key = "title-${appId}"),
+                                            animatedVisibilityScope = animatedVisibilityScope
+                                        ),
+                                        text = state.appDetails.title,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = MaterialTheme.typography.headlineLarge
+                                    )
+                                }
+                                Text(
+                                    text = state.appDetails.developer,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.bodySmall
                                 )
-                                state.installationProgress?.let {
-                                    InstallationProgress(progress = it)
+                                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    AppSpec(
+                                        spec = "${state.appDetails.ageRating}+",
+                                        specTitle = stringResource(R.string.age)
+                                    )
+                                    AppSpec(
+                                        spec = "${state.appDetails.size} ${stringResource(R.string.mb)}",
+                                        specTitle = stringResource(R.string.size)
+                                    )
                                 }
                             }
                         }
-
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
+                        if (!isPortrait) {
                             with(sharedTransitionScope) {
-                                Text(
-                                    modifier = Modifier.sharedBounds(
-                                        sharedContentState = rememberSharedContentState(key = "category-${appId}"),
-                                        animatedVisibilityScope = animatedVisibilityScope
-                                    ),
-                                    text = state.appDetails.category,
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                                Text(
-                                    modifier = Modifier.sharedBounds(
-                                        sharedContentState = rememberSharedContentState(key = "title-${appId}"),
-                                        animatedVisibilityScope = animatedVisibilityScope
-                                    ),
-                                    text = state.appDetails.title,
-                                    style = MaterialTheme.typography.headlineLarge
-                                )
-                            }
-                            Text(
-                                text = state.appDetails.developer,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                AppSpec(
-                                    spec = "${state.appDetails.ageRating}+",
-                                    specTitle = stringResource(R.string.age)
-                                )
-                                AppSpec(
-                                    spec = "${state.appDetails.size} ${stringResource(R.string.mb)}",
-                                    specTitle = stringResource(R.string.size)
+                                AppDescription(
+                                    modifier = Modifier
+                                        .weight(1.5f)
+                                        .sharedBounds(
+                                            sharedContentState = rememberSharedContentState(key = "description-${appId}"),
+                                            animatedVisibilityScope = animatedVisibilityScope
+                                        ),
+                                    collapsedLines = 4,
+                                    description = state.appDetails.description
                                 )
                             }
                         }
                     }
+
 
                     if (state.installationProgress != null) {
                         OutlinedButton(
@@ -260,12 +291,16 @@ fun AppDetailsScreen(
                     with(sharedTransitionScope) {
                         Column(
                             modifier = Modifier
-                                .sharedBounds(
-                                    sharedContentState = rememberSharedContentState(key = "description-${appId}"),
-                                    animatedVisibilityScope = animatedVisibilityScope
+                                .then(
+                                    if (isPortrait) Modifier.sharedBounds(
+                                        sharedContentState = rememberSharedContentState(key = "description-${appId}"),
+                                        animatedVisibilityScope = animatedVisibilityScope
+                                    ) else Modifier
                                 ), verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            AppDescription(description = state.appDetails.description)
+                            if (isPortrait) {
+                                AppDescription(description = state.appDetails.description)
+                            }
                             HorizontalDivider(modifier = Modifier.fillMaxWidth())
 
                             Developer(developer = state.appDetails.developer)

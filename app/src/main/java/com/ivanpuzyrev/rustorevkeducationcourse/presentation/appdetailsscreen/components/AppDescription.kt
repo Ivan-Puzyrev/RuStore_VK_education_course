@@ -25,7 +25,7 @@ import com.ivanpuzyrev.rustorevkeducationcourse.R
 import com.ivanpuzyrev.rustorevkeducationcourse.domain.AppDetails
 
 @Composable
-fun AppDescription(modifier: Modifier = Modifier, description: String) {
+fun AppDescription(modifier: Modifier = Modifier, description: String, collapsedLines: Int = 1) {
 
     var isCollapsed by rememberSaveable { mutableStateOf(true) }
     var hasOverFlow by rememberSaveable { mutableStateOf(false) }
@@ -44,7 +44,7 @@ fun AppDescription(modifier: Modifier = Modifier, description: String) {
                 hyphens = Hyphens.Auto,
                 localeList = LocaleList("ru")
             ),
-            maxLines = if (isCollapsed) 1 else Int.MAX_VALUE,
+            maxLines = if (isCollapsed) collapsedLines else Int.MAX_VALUE,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { hasOverFlow = it.hasVisualOverflow }
         )
