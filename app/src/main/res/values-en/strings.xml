@@ -19,7 +19,7 @@
     <string name="request_timeout">Request timeout</string>
     <string name="unauthorized">Unauthorized</string>
     <string name="too_many_requests">Too many requests</string>
-    <string name="no_internet">Check Interenet Conection</string>
+    <string name="no_internet">Check Your Internet Connection</string>
     <string name="server_error">Server Error</string>
     <string name="not_found">App Not Found</string>
     <string name="cancel_installation">Cancel Installation</string>
@@ -27,7 +27,7 @@
     <string name="database_error">Database error</string>
     <string name="installed">Installed</string>
     <string name="Search">Search</string>
-    <string name="share_app">Download %s app in RuStore</string>
+    <string name="share_app">Download %s app from RuStore</string>
     <string name="apps_downloaded">Apps Downloaded</string>
     <string name="empty_result">No results</string>
     <string name="sort">Sort</string>
