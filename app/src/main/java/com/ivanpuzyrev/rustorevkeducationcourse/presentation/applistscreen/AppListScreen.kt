@@ -132,7 +132,8 @@ fun AppListScreen(
                 if (state.apps.isEmpty()) {
                     Text(
                         modifier = Modifier
-                            .fillMaxWidth()
+                            .fillMaxSize()
+                            .padding(innerPadding)
                             .padding(16.dp),
                         text = stringResource(R.string.empty_result),
                         textAlign = TextAlign.Center
