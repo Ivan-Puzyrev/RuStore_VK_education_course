@@ -12,10 +12,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -50,8 +54,12 @@ import com.ivanpuzyrev.rustorevkeducationcourse.presentation.applistscreen.compo
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.AppListToolBar
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.systemdesign.ErrorMessage
 import com.ivanpuzyrev.rustorevkeducationcourse.presentation.utils.toUIText
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.time.delay
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun AppListScreen(
@@ -66,8 +74,10 @@ fun AppListScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val lazyListState = rememberLazyListState()
+    val lazyGridState = rememberLazyGridState()
 
-    ObserveEvents(viewModel.events, snackbarHostState)
+    ObserveEvents(viewModel.events, snackbarHostState, lazyListState, lazyGridState)
 
     Scaffold(
         modifier = modifier
@@ -144,6 +154,7 @@ fun AppListScreen(
                         modifier = modifier
                             .fillMaxSize()
                             .padding(innerPadding),
+                        state = lazyGridState,
                         columns = GridCells.Fixed(2),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -164,6 +175,7 @@ fun AppListScreen(
                         modifier = modifier
                             .fillMaxSize()
                             .padding(innerPadding),
+                        state = lazyListState,
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         contentPadding = PaddingValues(16.dp)
                     ) {
@@ -203,6 +215,8 @@ fun AppListScreen(
 private fun ObserveEvents(
     events: Flow<AppListEvents>,
     snackbarHostState: SnackbarHostState,
+    lazyListState: LazyListState,
+    lazyGridState: LazyGridState
 ) {
     val errorMessage = stringResource(R.string.error)
     val appsDownloaded = stringResource(R.string.apps_downloaded)
@@ -216,6 +230,12 @@ private fun ObserveEvents(
 
                 AppListEvents.AppsDownloaded -> {
                     snackbarHostState.showSnackbar(appsDownloaded)
+                }
+
+                AppListEvents.Sorted -> {
+                    delay(500.milliseconds)
+                    lazyListState.animateScrollToItem(0)
+                    lazyGridState.animateScrollToItem(0)
                 }
             }
         }

@@ -101,5 +101,6 @@ class AppListViewModel @Inject constructor(val appRepository: AppRepository) : V
                 SortingStatus.DESCENDING_SORTED -> SortingStatus.ASCENDING_SORTED
             }
         }
+        _events.trySend(AppListEvents.Sorted)
     }
 }
