@@ -44,6 +44,7 @@ class AppListViewModel @Inject constructor(val appRepository: AppRepository) : V
                 val downloadAppsResult = appRepository.downloadApps()
                 if (downloadAppsResult is Result.Failure) {
                     _state.update { AppListState.Error(downloadAppsResult.error) }
+                    return@launch
                 } else {
                     _events.send(AppListEvents.AppsDownloaded)
                 }
