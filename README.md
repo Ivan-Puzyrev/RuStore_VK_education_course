@@ -12,7 +12,7 @@
 **Асинхронность**: Coroutines 🦑  
 **Dependency Injection**: Hilt 💉  
 ## Скриншоты:  
-<img width="2244" height="1587" alt="RuStore" src="https://github.com/user-attachments/assets/560c8ace-3b82-4ded-a0c2-e771899e16aa" />
+<img width="1200" height="849" alt="RuStore" src="https://github.com/user-attachments/assets/fb64c1f8-5132-49ae-b78e-811672cea824" />
 
 ## Видеообзор приложения:
 [![Название ролика](https://img.youtube.com/vi/yfvHwNpQ0cg/maxresdefault.jpg)](https://www.youtube.com/shorts/yfvHwNpQ0cg)
